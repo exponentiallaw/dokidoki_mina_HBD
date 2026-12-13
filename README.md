@@ -26,7 +26,6 @@
             color: #fff;
         }
 
-        /* 모바일 가로화면에서 잘림 없이 꽉 차게 들어오는 16:9 프레임 */
         #game-container {
             width: min(96vw, calc(92dvh * 16 / 9));
             height: min(92dvh, calc(96vw * 9 / 16));
@@ -37,7 +36,6 @@
             box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
         }
 
-        /* 배경 레이어 */
         #bg-layer {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -48,7 +46,6 @@
             z-index: 1;
         }
 
-        /* 인물 스탠딩 레이어 */
         #character-layer {
             position: absolute;
             bottom: 0;
@@ -71,7 +68,6 @@
             object-fit: contain;
         }
 
-        /* 검정 화면 내레이션(프롤로그) */
         #blackout-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -87,7 +83,7 @@
         }
 
         #blackout-text {
-            font-size: clamp(0.9rem, 2.3vw, 1.35rem);
+            font-size: clamp(0.95rem, 2.4vw, 1.4rem);
             line-height: 1.8;
             color: #f4f4f8;
             white-space: pre-line;
@@ -100,7 +96,6 @@
             animation: blink 1.2s infinite;
         }
 
-        /* 아이템 팝업 및 인터랙션 오버레이 */
         #item-modal {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -123,7 +118,6 @@
             filter: drop-shadow(0 0 16px rgba(255, 220, 120, 0.45));
         }
 
-        /* 선택지 컨테이너 */
         #choices-container {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -165,7 +159,6 @@
             transform: scale(0.98);
         }
 
-        /* 이미지 카드형 선택지(꽃다발 3종 무조건 1줄 가로 정렬) */
         .choice-grid {
             flex-direction: row;
             flex-wrap: nowrap;
@@ -220,7 +213,6 @@
             object-fit: contain;
         }
 
-        /* 대화창 UI */
         #dialogue-box {
             position: absolute;
             bottom: 3.5%;
@@ -251,8 +243,8 @@
         }
 
         #dialogue-text {
-            font-size: clamp(0.8rem, 1.85vw, 1.08rem);
-            line-height: 1.45;
+            font-size: clamp(0.85rem, 2vw, 1.15rem);
+            line-height: 1.5;
             color: #f7f7fb;
             white-space: pre-line;
             overflow-y: auto;
@@ -270,7 +262,6 @@
             50% { opacity: 0.3; }
         }
 
-        /* 메인 타이틀 화면 (흰색 배경 + 타이틀 로고 + 가로 보기 안내 + 시작 버튼) */
         #title-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -328,7 +319,6 @@
             box-shadow: none;
         }
 
-        /* 엔딩 화면 */
         #ending-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -380,42 +370,35 @@
 <body>
 
 <div id="game-container">
-    <!-- 배경 & 인물 레이어 -->
     <div id="bg-layer"></div>
     <div id="character-layer">
         <img id="character-img" src="" alt="인물">
     </div>
 
-    <!-- 시작 버튼 후 검정 화면 프롤로그 -->
     <div id="blackout-screen" onclick="advanceBlackout()">
         <div id="blackout-text"></div>
         <div id="blackout-hint">클릭하여 계속 ▶</div>
     </div>
 
-    <!-- 대화창 -->
     <div id="dialogue-box" onclick="advanceNode()">
         <div id="speaker-name">주인공</div>
         <div id="dialogue-text"></div>
         <div id="next-indicator">클릭하여 계속 ▼</div>
     </div>
 
-    <!-- 선택지 영역 -->
     <div id="choices-container"></div>
 
-    <!-- 아이템 확인 및 '마신다' 인터랙션 모달 -->
     <div id="item-modal">
         <img id="item-modal-img" src="" alt="아이템">
         <button id="drink-btn" class="action-btn" onclick="drinkPotion()">마신다</button>
     </div>
 
-    <!-- 메인 타이틀 화면 -->
     <div id="title-screen">
         <img id="title-logo-img" src="" alt="두근두근 민아 생일 축하 대작전!">
         <p id="landscape-notice">가로 화면으로 돌려 봐주세요!</p>
         <button class="action-btn" onclick="startPrologue()">게임 시작</button>
     </div>
 
-    <!-- 엔딩 화면 -->
     <div id="ending-screen">
         <img id="ending-char-img" src="" alt="엔딩 인물">
         <h2 id="ending-title"></h2>
@@ -428,9 +411,6 @@
 </div>
 
 <script>
-    // =========================================================
-    // [1. 에셋 경로 설정] 실제 파일명과 확장자에 맞춰 수정하세요.
-    // =========================================================
     const ASSETS = {
         titleLogo: "두근생축_타이틀타이포.png",
         bgDefault: "두근생축_배경01.jpg",
@@ -444,27 +424,19 @@
 
         potionImg: "두근생축_감자감자포션.png",
 
-        // 두 번째 장면 꽃다발 선택지 3종 이미지
         bouquetRido2: "두근생축_리도어꽃다발2.png",
         bouquetRido1: "두근생축_리도어꽃다발1.png",
         bouquetRadeon: "두근생축_라데어꽃다발.png",
 
-        // 성공 엔딩 보상 링크 (실제 URL로 교체)
         successRewardUrl: "https://example.com"
     };
 
-    // =========================================================
-    // [2. 검정 화면 프롤로그 줄 단위 배열]
-    // =========================================================
     const PROLOGUE_LINES = [
         "2026년 12월 14일..",
         "오늘은 좋아하는 그녀의 생일",
         "오늘은 기필코 내 마음을 그녀에게 전해야겠어...!"
     ];
 
-    // =========================================================
-    // [3. 스토리 노드 데이터]
-    // =========================================================
     const STORY = {
         "scene1_intro": {
             bg: ASSETS.bgDefault,
@@ -483,7 +455,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charNormal,
             speaker: "주인공",
-            lines: ["무엇을 마실까?"],
+            promptBeforeChoice: "무엇을 마실까?",
             choices: [
                 { text: "1. 감자감자 포션", next: "potion_potato_selected" },
                 { text: "2. 구마구마 포션", next: "potion_wrong_guma" },
@@ -515,6 +487,7 @@
                 "맞아. 그녀는 감자상이 좋다고 했어.",
                 "이걸 먹고 나도 감자상이 되는거야!!"
             ],
+            promptBeforeChoice: "감자감자 포션을 꺼냈다!",
             showPotionModal: true
         },
 
@@ -542,7 +515,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            lines: ["어떤 꽃다발을 줘야 할까?"],
+            promptBeforeChoice: "어떤 꽃다발을 줘야 할까?",
             choiceLayout: "grid",
             choices: [
                 { text: "1. 리도어꽃다발2", img: ASSETS.bouquetRido2, next: "bouquet_wrong_rido2" },
@@ -606,12 +579,10 @@
         }
     };
 
-    // =========================================================
-    // [4. 게임 제어 로직]
-    // =========================================================
     let currentNodeId = null;
     let currentLines = [];
     let currentLineIndex = 0;
+    let isShowingPromptBeforeAction = false;
     let prologueLineIndex = 0;
     let isChoiceOpen = false;
     let isPotionModalOpen = false;
@@ -646,7 +617,7 @@
     initTitle();
 
     function renderPrologueLine() {
-        blackoutText.textContent = PROLOGUE_LINES.slice(0, prologueLineIndex + 1).join("\n");
+        blackoutText.textContent = PROLOGUE_LINES[prologueLineIndex] || "";
     }
 
     function startPrologue() {
@@ -673,36 +644,58 @@
         loadNode("scene1_intro");
     }
 
-    function syncDialogueUiAfterLineStep(node) {
+    function openActionForNode(node) {
         choicesContainer.innerHTML = "";
         choicesContainer.classList.remove("choice-grid");
         itemModal.style.display = "none";
         isPotionModalOpen = false;
-
-        const hasMoreLines = currentLineIndex < currentLines.length - 1;
-
-        if (hasMoreLines) {
-            isChoiceOpen = false;
-            choicesContainer.style.display = "none";
-            nextIndicator.style.display = "block";
-            return;
-        }
+        isChoiceOpen = false;
+        isShowingPromptBeforeAction = false;
 
         if (node.choices && node.choices.length > 0) {
             isChoiceOpen = true;
             nextIndicator.style.display = "none";
             renderChoices(node);
-        } else {
-            isChoiceOpen = false;
-            choicesContainer.style.display = "none";
-            nextIndicator.style.display = node.showPotionModal ? "none" : "block";
+            return;
         }
 
         if (node.showPotionModal) {
             isPotionModalOpen = true;
+            nextIndicator.style.display = "none";
+            choicesContainer.style.display = "none";
             itemModalImg.src = ASSETS.potionImg;
             itemModal.style.display = "flex";
+            return;
         }
+
+        choicesContainer.style.display = "none";
+        nextIndicator.style.display = "block";
+    }
+
+    function syncDialogueUiAfterLineStep(node) {
+        choicesContainer.innerHTML = "";
+        choicesContainer.classList.remove("choice-grid");
+        itemModal.style.display = "none";
+        isPotionModalOpen = false;
+        isChoiceOpen = false;
+        isShowingPromptBeforeAction = false;
+
+        const hasMoreLines = currentLineIndex < currentLines.length - 1;
+        if (hasMoreLines) {
+            choicesContainer.style.display = "none";
+            nextIndicator.style.display = "block";
+            return;
+        }
+
+        if (node.promptBeforeChoice) {
+            isShowingPromptBeforeAction = true;
+            dialogueText.textContent = node.promptBeforeChoice;
+            choicesContainer.style.display = "none";
+            nextIndicator.style.display = "block";
+            return;
+        }
+
+        openActionForNode(node);
     }
 
     function loadNode(nodeId) {
@@ -735,15 +728,31 @@
 
         if (Array.isArray(node.lines) && node.lines.length > 0) {
             currentLines = node.lines;
+            currentLineIndex = 0;
+            dialogueText.textContent = currentLines[0];
+            syncDialogueUiAfterLineStep(node);
         } else if (typeof node.text === "string" && node.text.length > 0) {
             currentLines = node.text.split("\n");
+            currentLineIndex = 0;
+            dialogueText.textContent = currentLines[0];
+            syncDialogueUiAfterLineStep(node);
+        } else if (node.promptBeforeChoice) {
+            currentLines = [];
+            currentLineIndex = 0;
+            isShowingPromptBeforeAction = true;
+            dialogueText.textContent = node.promptBeforeChoice;
+            choicesContainer.innerHTML = "";
+            choicesContainer.style.display = "none";
+            itemModal.style.display = "none";
+            isChoiceOpen = false;
+            isPotionModalOpen = false;
+            nextIndicator.style.display = "block";
         } else {
             currentLines = [""];
+            currentLineIndex = 0;
+            dialogueText.textContent = "";
+            syncDialogueUiAfterLineStep(node);
         }
-
-        currentLineIndex = 0;
-        dialogueText.textContent = currentLines[0];
-        syncDialogueUiAfterLineStep(node);
     }
 
     function renderChoices(node) {
@@ -817,8 +826,13 @@
 
         if (currentLineIndex < currentLines.length - 1) {
             currentLineIndex++;
-            dialogueText.textContent = currentLines.slice(0, currentLineIndex + 1).join("\n");
+            dialogueText.textContent = currentLines[currentLineIndex];
             syncDialogueUiAfterLineStep(node);
+            return;
+        }
+
+        if (isShowingPromptBeforeAction) {
+            openActionForNode(node);
             return;
         }
 
