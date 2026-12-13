@@ -73,6 +73,47 @@
             pointer-events: auto;
         }
 
+        /* 고백 장면 시네마틱 레터박스 */
+        #confession-letterbox {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.65s ease;
+        }
+
+        #confession-letterbox.active {
+            opacity: 1;
+        }
+
+        #confession-letterbox::before,
+        #confession-letterbox::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 8.5%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.68));
+            transition: transform 0.65s ease;
+        }
+
+        #confession-letterbox::before {
+            top: 0;
+            transform: translateY(-100%);
+        }
+
+        #confession-letterbox::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.68));
+            transform: translateY(100%);
+        }
+
+        #confession-letterbox.active::before,
+        #confession-letterbox.active::after {
+            transform: translateY(0);
+        }
+
         @keyframes screenShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             15% { transform: translate(-6px, -4px) rotate(-0.6deg); }
@@ -85,6 +126,31 @@
 
         .shake-effect {
             animation: screenShake 0.45s ease-in-out;
+        }
+
+        @keyframes confessionStepIn {
+            0% {
+                transform: translateY(6px) scale(0.985);
+                filter: brightness(0.95) drop-shadow(0 0 12px rgba(255, 130, 190, 0.45));
+            }
+            45% {
+                transform: translateY(-3px) scale(1.065);
+                filter: brightness(1.16) drop-shadow(0 0 28px rgba(255, 145, 205, 0.92));
+            }
+            70% {
+                transform: translateY(-1px) scale(1.055) rotate(-0.6deg);
+            }
+            85% {
+                transform: translateY(-2px) scale(1.062) rotate(0.6deg);
+            }
+            100% {
+                transform: translateY(0) scale(1.05) rotate(0deg);
+                filter: brightness(1.08) drop-shadow(0 0 22px rgba(255, 145, 205, 0.78));
+            }
+        }
+
+        .confession-zoom-surge {
+            animation: confessionStepIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         /* 감자 변신 반짝임, 고백 로맨틱 파티클 & 성공 불꽃놀이 레이어 */
@@ -164,9 +230,10 @@
         #confession-aura {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 45%, rgba(255, 145, 195, 0.34), rgba(255, 92, 152, 0.12) 48%, rgba(20, 5, 18, 0.35) 100%);
+            background:
+                radial-gradient(circle at 50% 44%, rgba(255, 165, 205, 0.38), rgba(255, 130, 92, 0.18) 46%, rgba(36, 10, 24, 0.44) 100%);
             opacity: 0;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.6s ease;
         }
 
         #confession-aura.active {
@@ -228,6 +295,30 @@
             }
         }
 
+        /* 고백 성공 시 방사형 하트·별 폭발 */
+        .confession-burst-item {
+            position: absolute;
+            font-size: clamp(1.35rem, 3.4vw, 2.3rem);
+            color: var(--burst-color, #ff7eb6);
+            text-shadow: 0 0 14px var(--burst-color, #ff7eb6), 0 0 26px rgba(255, 225, 130, 0.85);
+            animation: confessionRadialBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes confessionRadialBurst {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(calc(-50% + var(--bx, 0px) * 0.45), calc(-50% + var(--by, 0px) * 0.45)) scale(1.35) rotate(25deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px) - 18px)) scale(0.8) rotate(55deg);
+            }
+        }
+
         .clap-item {
             position: absolute;
             font-size: clamp(1.4rem, 3.5vw, 2.4rem);
@@ -283,8 +374,12 @@
             background-size: cover;
             background-position: center;
             background-color: #000;
-            transition: background-image 0.35s ease, filter 0.4s ease;
+            transition: background-image 0.35s ease, filter 0.65s ease;
             z-index: 1;
+        }
+
+        #bg-layer.confession-stage-light {
+            filter: saturate(1.28) contrast(1.05) sepia(0.18) hue-rotate(-12deg) brightness(0.96);
         }
 
         #character-layer {
@@ -769,6 +864,9 @@
         <img id="character-img" src="" alt="인물">
     </div>
 
+    <!-- 고백 장면 레터박스 -->
+    <div id="confession-letterbox" aria-hidden="true"></div>
+
     <!-- 연출 이펙트 레이어 -->
     <div id="fx-layer">
         <div id="confession-aura"></div>
@@ -998,6 +1096,8 @@
             confessionFx: true,
             lines: [
                 "두근... 두근...",
+                "심장이 터질 것 같아...",
+                "오늘따라 왜 이렇게 예쁘지?",
                 "미...민아야...! 이거 받으면.. 나랑 사귀는 거다?",
                 "...",
                 "그렇게 나는 고백에 성공했다"
@@ -1047,6 +1147,7 @@
     const fxLayer = document.getElementById("fx-layer");
     const clickTrailLayer = document.getElementById("click-trail-layer");
     const sceneFadeOverlay = document.getElementById("scene-fade-overlay");
+    const confessionLetterbox = document.getElementById("confession-letterbox");
     const confessionAura = document.getElementById("confession-aura");
     const fireworksLayer = document.getElementById("fireworks-layer");
     const orientationScreen = document.getElementById("orientation-screen");
@@ -1129,7 +1230,6 @@
         return audioCtx;
     }
 
-    // 클릭할 때마다 울리는 가벼운 '뾰로롱' 효과음
     function playClickPyororongSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1160,7 +1260,6 @@
         });
     }
 
-    // 클릭 위치에 짧은 시간 후 사라지는 하트 잔상 생성
     function spawnClickHeartAfterimage(clientX, clientY) {
         const rect = gameContainer.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -1186,7 +1285,6 @@
         spawnClickHeartAfterimage(e.clientX, e.clientY);
     });
 
-    // 감자 변신 '뾰로롱' 효과음
     function playPyororongSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1245,6 +1343,40 @@
         });
     }
 
+    // 고백 성공 순간 경쾌한 팡파레/차임 화음
+    function playSuccessFanfareSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const chordNotes = [
+            { freq: 523.25, delay: 0, dur: 0.42 },
+            { freq: 659.25, delay: 0.07, dur: 0.42 },
+            { freq: 783.99, delay: 0.14, dur: 0.45 },
+            { freq: 1046.5, delay: 0.24, dur: 0.65 },
+            { freq: 1318.5, delay: 0.34, dur: 0.72 }
+        ];
+        const now = ctx.currentTime;
+
+        chordNotes.forEach(({ freq, delay, dur }) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + delay;
+
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.18, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + dur + 0.03);
+        });
+    }
+
     function playApplauseSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1299,6 +1431,42 @@
         }
     }
 
+    // 핑크·골드 하트와 별이 중앙에서 방사형으로 터져나가는 연출
+    function spawnConfessionExplosion() {
+        const glyphs = ["♥", "✦", "★", "💖"];
+        const colors = ["#ff7eb6", "#ffd166", "#ff9ebb", "#ffe680"];
+        const total = 26;
+
+        for (let i = 0; i < total; i++) {
+            const el = document.createElement("span");
+            el.className = "confession-burst-item";
+            el.textContent = glyphs[i % glyphs.length];
+
+            const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.2 - 0.1);
+            const distance = 90 + Math.random() * 150;
+            const bx = Math.cos(angle) * distance;
+            const by = Math.sin(angle) * distance;
+
+            el.style.left = "50%";
+            el.style.top = "46%";
+            el.style.setProperty("--burst-color", colors[i % colors.length]);
+            el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
+            el.style.setProperty("--by", `${by.toFixed(1)}px`);
+
+            fxLayer.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+        }
+    }
+
+    function triggerConfessionZoomSurge() {
+        charImg.classList.remove("confession-zoom-surge");
+        void charImg.offsetWidth;
+        charImg.classList.add("confession-zoom-surge");
+        setTimeout(() => {
+            charImg.classList.remove("confession-zoom-surge");
+        }, 820);
+    }
+
     function spawnPotatoSparkles() {
         charImg.classList.remove("transform-glow");
         void charImg.offsetWidth;
@@ -1330,6 +1498,9 @@
 
     function stopConfessionFx() {
         confessionAura.classList.remove("active");
+        confessionLetterbox.classList.remove("active");
+        bgLayer.classList.remove("confession-stage-light");
+        charImg.classList.remove("confession-zoom-surge");
         if (heartIntervalId) {
             clearInterval(heartIntervalId);
             heartIntervalId = null;
@@ -1349,6 +1520,8 @@
     function startConfessionFx() {
         stopConfessionFx();
         confessionAura.classList.add("active");
+        confessionLetterbox.classList.add("active");
+        bgLayer.classList.add("confession-stage-light");
         playHeartbeatSound();
 
         for (let i = 0; i < 6; i++) {
@@ -1516,7 +1689,6 @@
         blackoutText.textContent = PROLOGUE_LINES[prologueLineIndex] || "";
     }
 
-    // '게임 시작' 버튼 클릭 시 페이드아웃 -> 프롤로그 페이드인
     function startPrologue() {
         if (isTransitioningScreen) return;
         isTransitioningScreen = true;
@@ -1633,8 +1805,10 @@
             stopSuccessFireworks();
             startConfessionFx();
         } else if (node.isEnding && node.isSuccess) {
+            confessionAura.classList.add("active");
+            confessionLetterbox.classList.add("active");
+            bgLayer.classList.add("confession-stage-light");
             if (!heartIntervalId) {
-                confessionAura.classList.add("active");
                 heartIntervalId = setInterval(spawnFloatingHeart, 550);
             }
         } else {
@@ -1777,7 +1951,9 @@
 
                     requestAnimationFrame(() => {
                         sceneFadeOverlay.classList.remove("active");
+                        playSuccessFanfareSound();
                         playApplauseSound();
+                        spawnConfessionExplosion();
                         spawnApplauseEmojis();
 
                         setTimeout(() => {
@@ -1790,6 +1966,11 @@
 
             currentLineIndex = nextIndex;
             dialogueText.textContent = nextText;
+
+            if (currentNodeId === "bouquet_right_radeon" && nextText.startsWith("미...민아야...!")) {
+                triggerConfessionZoomSurge();
+            }
+
             syncDialogueUiAfterLineStep(node);
             return;
         }
