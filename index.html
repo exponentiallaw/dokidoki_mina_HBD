@@ -159,7 +159,6 @@
             transform: scale(0.98);
         }
 
-        /* 꽃다발 3개 가로 배열 */
         #choices-container.choice-grid {
             display: flex;
             flex-direction: row;
@@ -430,7 +429,7 @@
         bouquetRido1: "두근생축_리도어꽃다발1.png",
         bouquetRadeon: "두근생축_라데어꽃다발.png",
 
-        successRewardUrl: "[https://example.com](https://example.com)"
+        successRewardUrl: "https://example.com"
     };
 
     const PROLOGUE_LINES = [
@@ -676,15 +675,7 @@
         isShowingPromptBeforeAction = false;
 
         const hasMoreLines = currentLineIndex < currentLines.length - 1;
-        if (hasMoreLines) {
-            choicesContainer.style.display = "none";
-            nextIndicator.style.display = "block";
-            return;
-        }
-
-        if (node.promptBeforeChoice) {
-            isShowingPromptBeforeAction = true;
-            dialogueText.textContent = node.promptBeforeChoice;
+        if (hasMoreLines || node.promptBeforeChoice) {
             choicesContainer.style.display = "none";
             nextIndicator.style.display = "block";
             return;
@@ -823,6 +814,12 @@
             currentLineIndex++;
             dialogueText.textContent = currentLines[currentLineIndex];
             syncDialogueUiAfterLineStep(node);
+            return;
+        }
+
+        if (node.promptBeforeChoice && !isShowingPromptBeforeAction) {
+            isShowingPromptBeforeAction = true;
+            dialogueText.textContent = node.promptBeforeChoice;
             return;
         }
 
