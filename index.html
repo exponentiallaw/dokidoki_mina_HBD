@@ -36,7 +36,6 @@
             box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
         }
 
-        /* 전체화면 모드일 때 컨테이너가 화면 전체를 채우도록 확장 */
         #game-container:fullscreen,
         #game-container:-webkit-full-screen {
             width: 100vw;
@@ -134,24 +133,24 @@
 
         .sparkle-item {
             position: absolute;
-            font-size: clamp(1rem, 2.6vw, 1.8rem);
+            font-size: clamp(1.45rem, 3.8vw, 2.6rem);
             color: #ffe875;
-            text-shadow: 0 0 10px #ffd000, 0 0 22px #ff9df0;
-            animation: sparklePop 1.05s ease-out forwards;
+            text-shadow: 0 0 14px #ffd000, 0 0 28px #ff9df0, 0 0 40px rgba(255, 220, 90, 0.9);
+            animation: sparklePop 1.45s ease-out forwards;
         }
 
         @keyframes sparklePop {
             0% {
                 opacity: 0;
-                transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+                transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
             }
             35% {
                 opacity: 1;
-                transform: translate(calc(-50% + var(--dx, 0px) * 0.5), calc(-50% + var(--dy, 0px) * 0.5)) scale(1.25) rotate(60deg);
+                transform: translate(calc(-50% + var(--dx, 0px) * 0.55), calc(-50% + var(--dy, 0px) * 0.55)) scale(1.45) rotate(75deg);
             }
             100% {
                 opacity: 0;
-                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.5) rotate(140deg);
+                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.65) rotate(170deg);
             }
         }
 
@@ -235,7 +234,8 @@
         }
 
         #character-img.transform-glow {
-            filter: drop-shadow(0 0 22px rgba(255, 232, 110, 0.95)) brightness(1.12);
+            filter: drop-shadow(0 0 34px rgba(255, 232, 110, 1)) drop-shadow(0 0 60px rgba(255, 165, 220, 0.85)) brightness(1.2);
+            transform: scale(1.05);
         }
 
         #blackout-screen {
@@ -427,7 +427,7 @@
             align-items: center;
             text-align: center;
             padding: 4% 6%;
-            gap: 2.6%;
+            gap: 2.2%;
         }
 
         #orientation-icon {
@@ -449,12 +449,21 @@
             line-height: 1.5;
         }
 
+        #orientation-fs-tip {
+            font-size: clamp(0.72rem, 1.55vw, 0.92rem);
+            color: #d8d2ff;
+            background: rgba(108, 92, 231, 0.18);
+            border: 1px solid rgba(162, 155, 254, 0.5);
+            padding: 0.7% 3%;
+            border-radius: 999px;
+        }
+
         #orientation-bgm-tip {
             font-size: clamp(0.72rem, 1.55vw, 0.92rem);
             color: #ffd1e3;
             background: rgba(255, 111, 165, 0.14);
             border: 1px solid rgba(255, 140, 184, 0.45);
-            padding: 0.8% 3%;
+            padding: 0.7% 3%;
             border-radius: 999px;
         }
 
@@ -463,6 +472,7 @@
             gap: 10px;
             flex-wrap: wrap;
             justify-content: center;
+            margin-top: 0.5%;
         }
 
         /* 화려해진 메인 타이틀 화면 */
@@ -663,13 +673,14 @@
         <button id="drink-btn" class="action-btn" onclick="drinkPotion()">마신다</button>
     </div>
 
-    <!-- 맨 처음 화면: 가로 화면 안내 + 전체화면 전환 버튼 -->
-    <div id="orientation-screen" onclick="enterTitleScreen()">
+    <!-- 맨 처음 화면: 버튼 클릭으로만 전환 -->
+    <div id="orientation-screen">
         <div id="orientation-icon">↻ 📱</div>
         <p id="orientation-text">가로 화면으로 돌려 봐주세요!</p>
         <p id="orientation-sub">화면을 가로로 맞춘 뒤 아래 버튼을 눌러 게임 시작 화면으로 이동하세요.</p>
+        <p id="orientation-fs-tip">더 몰입감 있게 즐기려면 전체화면 전환을 권장합니다</p>
         <p id="orientation-bgm-tip">bgm이 들리지 않을 경우 크롬에서 실행하세요</p>
-        <div class="orientation-actions" onclick="event.stopPropagation();">
+        <div class="orientation-actions">
             <button type="button" id="enter-fullscreen-btn" class="action-btn fs-btn" onclick="requestGameFullscreen()">전체화면으로 전환</button>
             <button type="button" class="action-btn" onclick="enterTitleScreen()">게임 시작 화면으로</button>
         </div>
@@ -815,7 +826,7 @@
             lines: [
                 "노래를 좋아하는 그녀를 위해...",
                 "그녀에게 노래를 하며",
-                "CD/LP 꽃다발을 주면서 고백을 해야겠어!!!"
+                "꽃다발을 주면서 고백을 해야겠어!!!"
             ],
             next: "scene2_bouquet_choice"
         },
@@ -981,26 +992,27 @@
         return audioCtx;
     }
 
+    // 강화된 감자 변신 '뾰로롱' 효과음
     function playPyororongSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
 
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
         const now = ctx.currentTime;
 
         notes.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
 
-            osc.type = "triangle";
-            const start = now + idx * 0.065;
-            const duration = 0.24;
+            osc.type = idx % 2 === 0 ? "triangle" : "sine";
+            const start = now + idx * 0.055;
+            const duration = 0.34;
 
             osc.frequency.setValueAtTime(freq, start);
-            osc.frequency.exponentialRampToValueAtTime(freq * 1.04, start + duration);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.07, start + duration);
 
             gain.gain.setValueAtTime(0.001, start);
-            gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+            gain.gain.linearRampToValueAtTime(0.22, start + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
 
             osc.connect(gain);
@@ -1039,32 +1051,33 @@
         });
     }
 
+    // 강화된 감자 변신 반짝임 스파클 생성
     function spawnPotatoSparkles() {
         charImg.classList.remove("transform-glow");
         void charImg.offsetWidth;
         charImg.classList.add("transform-glow");
         setTimeout(() => {
             charImg.classList.remove("transform-glow");
-        }, 1200);
+        }, 1500);
 
-        const symbols = ["✦", "✧", "✨", "★"];
-        for (let i = 0; i < 16; i++) {
+        const symbols = ["✦", "✧", "✨", "★", "✩"];
+        for (let i = 0; i < 34; i++) {
             const el = document.createElement("span");
             el.className = "sparkle-item";
             el.textContent = symbols[i % symbols.length];
 
-            const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.25 - 0.125);
-            const dist = 65 + Math.random() * 95;
+            const angle = (Math.PI * 2 * i) / 34 + (Math.random() * 0.3 - 0.15);
+            const dist = 90 + Math.random() * 155;
             const dx = Math.cos(angle) * dist;
-            const dy = Math.sin(angle) * dist - 20;
+            const dy = Math.sin(angle) * dist - 28;
 
-            el.style.left = `${44 + (Math.random() * 12 - 6)}%`;
-            el.style.top = `${52 + (Math.random() * 16 - 8)}%`;
+            el.style.left = `${42 + (Math.random() * 18 - 9)}%`;
+            el.style.top = `${48 + (Math.random() * 24 - 12)}%`;
             el.style.setProperty("--dx", `${dx.toFixed(1)}px`);
             el.style.setProperty("--dy", `${dy.toFixed(1)}px`);
 
             fxLayer.appendChild(el);
-            setTimeout(() => el.remove(), 1100);
+            setTimeout(() => el.remove(), 1500);
         }
     }
 
