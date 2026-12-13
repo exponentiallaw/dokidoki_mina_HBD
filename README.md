@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>두근두근 민아 생일 축하 대작전!</title>
     <style>
         * {
@@ -11,28 +11,29 @@
             padding: 0;
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            background-color: #0d0d12;
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            background-color: #000;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
             overflow: hidden;
             color: #fff;
         }
 
-        /* 16:9 게임 프레임 */
+        /* 스마트폰 가로화면 최적화 16:9 게임 프레임 */
         #game-container {
-            width: 100%;
-            max-width: 960px;
+            width: min(100vw, calc(100dvh * 16 / 9));
+            height: min(100dvh, calc(100vw * 9 / 16));
             aspect-ratio: 16 / 9;
             background-color: #000;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
-            border-radius: 12px;
+            box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
         }
 
         /* 배경 레이어 */
@@ -42,7 +43,7 @@
             background-size: cover;
             background-position: center;
             background-color: #000;
-            transition: background-image 0.4s ease;
+            transition: background-image 0.35s ease;
             z-index: 1;
         }
 
@@ -52,7 +53,8 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            height: 86%;
+            width: 65%;
+            height: 88%;
             z-index: 2;
             display: none;
             justify-content: center;
@@ -61,8 +63,10 @@
         }
 
         #character-img {
-            max-height: 100%;
             max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
             object-fit: contain;
         }
 
@@ -77,20 +81,20 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 40px;
+            padding: 4% 8%;
             cursor: pointer;
         }
 
         #blackout-text {
-            font-size: 1.35rem;
-            line-height: 2;
+            font-size: clamp(0.95rem, 2.5vw, 1.4rem);
+            line-height: 1.85;
             color: #f4f4f8;
             white-space: pre-line;
         }
 
         #blackout-hint {
-            margin-top: 36px;
-            font-size: 0.95rem;
+            margin-top: 3.5%;
+            font-size: clamp(0.75rem, 1.7vw, 0.95rem);
             color: #9aa0b4;
             animation: blink 1.2s infinite;
         }
@@ -105,15 +109,17 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 20px;
-            padding: 20px;
+            gap: 3.5%;
+            padding: 3% 5%;
         }
 
         #item-modal-img {
-            max-height: 52%;
-            max-width: 70%;
+            max-height: 56%;
+            max-width: 55%;
+            width: auto;
+            height: auto;
             object-fit: contain;
-            filter: drop-shadow(0 0 18px rgba(255, 220, 120, 0.45));
+            filter: drop-shadow(0 0 16px rgba(255, 220, 120, 0.45));
         }
 
         /* 선택지 컨테이너 */
@@ -126,16 +132,17 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 14px;
-            padding: 20px;
+            gap: 2.5%;
+            padding: 3% 5%;
         }
 
         .choice-btn {
-            width: 68%;
-            max-width: 540px;
-            min-height: 62px;
-            padding: 12px 26px;
-            font-size: 1.1rem;
+            width: 62%;
+            max-width: 520px;
+            height: 13.5%;
+            min-height: 36px;
+            padding: 0 5%;
+            font-size: clamp(0.82rem, 2vw, 1.12rem);
             font-weight: bold;
             color: #fff;
             background-color: rgba(35, 25, 45, 0.92);
@@ -153,71 +160,73 @@
             text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.85);
         }
 
-        .choice-btn:hover {
-            transform: scale(1.03);
-            filter: brightness(1.12);
+        .choice-btn:active {
+            transform: scale(0.98);
         }
 
-        /* 이미지 카드형 선택지(꽃다발 3종 등) */
+        /* 이미지 카드형 선택지(꽃다발 3종 가로 배치) */
         .choice-grid {
             flex-direction: row;
-            gap: 20px;
+            gap: 2.5%;
         }
 
         .choice-card {
-            width: 240px;
-            min-height: 220px;
-            padding: 14px;
-            font-size: 1rem;
+            flex: 1;
+            max-width: 245px;
+            height: 66%;
+            padding: 2%;
+            font-size: clamp(0.75rem, 1.75vw, 1rem);
             font-weight: bold;
             color: #fff;
             background: rgba(24, 22, 34, 0.92);
             border: 2px solid #ff85b3;
-            border-radius: 14px;
+            border-radius: 12px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 6%;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
-        .choice-card:hover {
-            transform: translateY(-4px);
+        .choice-card:active {
+            transform: scale(0.97);
             border-color: #ffd1e3;
         }
 
         .choice-card-thumb {
             width: 100%;
-            height: 150px;
-            border-radius: 10px;
+            height: 76%;
+            border-radius: 8px;
             background: rgba(255, 255, 255, 0.06);
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
             color: #ccc;
-            font-size: 0.9rem;
+            font-size: clamp(0.7rem, 1.5vw, 0.88rem);
         }
 
         .choice-card-thumb img {
-            width: 100%;
-            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
             object-fit: contain;
         }
 
         /* 대화창 UI */
         #dialogue-box {
             position: absolute;
-            bottom: 20px;
-            left: 5%;
-            width: 90%;
-            height: 175px;
+            bottom: 3.5%;
+            left: 4%;
+            width: 92%;
+            height: 29%;
             background: rgba(15, 15, 25, 0.9);
-            border: 2px solid rgba(255, 165, 200, 0.7);
-            border-radius: 15px;
-            padding: 28px 32px 18px 32px;
+            border: 2px solid rgba(255, 165, 200, 0.72);
+            border-radius: 14px;
+            padding: 4.2% 3.5% 2.2% 3.5%;
             z-index: 5;
             cursor: pointer;
             display: none;
@@ -227,26 +236,27 @@
 
         #speaker-name {
             position: absolute;
-            top: -18px;
-            left: 24px;
+            top: -14%;
+            left: 3%;
             background: #ff6fa5;
             color: #fff;
-            padding: 4px 18px;
+            padding: 0.6% 2.4%;
             border-radius: 20px;
             font-weight: bold;
-            font-size: 0.98rem;
+            font-size: clamp(0.78rem, 1.8vw, 0.98rem);
         }
 
         #dialogue-text {
-            font-size: 1.15rem;
-            line-height: 1.6;
+            font-size: clamp(0.82rem, 1.95vw, 1.12rem);
+            line-height: 1.48;
             color: #f7f7fb;
             white-space: pre-line;
+            overflow-y: auto;
         }
 
         #next-indicator {
             align-self: flex-end;
-            font-size: 0.88rem;
+            font-size: clamp(0.7rem, 1.5vw, 0.88rem);
             color: #ff9ec2;
             animation: blink 1s infinite;
         }
@@ -256,52 +266,53 @@
             50% { opacity: 0.3; }
         }
 
-        /* 메인 타이틀 화면 */
+        /* 메인 타이틀 화면 (흰색 배경 + 큰 타이틀 로고) */
         #title-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 12, 24, 0.78);
-            background-size: cover;
-            background-position: center;
+            background-color: #ffffff;
             z-index: 10;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 30px;
-            gap: 28px;
+            padding: 4% 6%;
+            gap: 4.5%;
         }
 
         #title-logo-img {
-            max-width: 72%;
-            max-height: 55%;
+            width: 88%;
+            max-width: 820px;
+            max-height: 66%;
+            height: auto;
             object-fit: contain;
         }
 
         .action-btn {
-            padding: 14px 38px;
-            font-size: 1.15rem;
+            padding: 2.2% 6.5%;
+            font-size: clamp(0.88rem, 2.1vw, 1.15rem);
             font-weight: bold;
             color: #fff;
-            background: linear-gradient(135deg, #ff6fa5 0%, #ff94be 100%);
+            background: linear-gradient(135deg, #ff5c98 0%, #ff8cb8 100%);
             border: none;
-            border-radius: 30px;
+            border-radius: 999px;
+            box-shadow: 0 4px 14px rgba(255, 92, 152, 0.35);
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            transition: transform 0.15s ease, filter 0.15s ease;
         }
 
-        .action-btn:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.08);
+        .action-btn:active {
+            transform: scale(0.97);
         }
 
         .action-btn.secondary {
             background: #3b3b4d;
+            box-shadow: none;
         }
 
         /* 엔딩 화면 */
@@ -317,35 +328,37 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 30px;
+            padding: 3% 5%;
         }
 
         #ending-char-img {
-            max-height: 55%;
-            max-width: 75%;
+            max-height: 52%;
+            max-width: 65%;
+            width: auto;
+            height: auto;
             object-fit: contain;
-            margin-bottom: 12px;
+            margin-bottom: 1.5%;
             display: none;
         }
 
         #ending-title {
-            font-size: 2.3rem;
-            margin-bottom: 10px;
+            font-size: clamp(1.2rem, 3.2vw, 2.2rem);
+            margin-bottom: 1%;
             text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.85);
         }
 
         #ending-desc {
-            font-size: 1.15rem;
-            line-height: 1.65;
-            max-width: 640px;
-            margin-bottom: 22px;
+            font-size: clamp(0.85rem, 2vw, 1.12rem);
+            line-height: 1.5;
+            max-width: 80%;
+            margin-bottom: 2.5%;
             white-space: pre-line;
             text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.85);
         }
 
         .ending-buttons {
             display: flex;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -427,26 +440,29 @@
     };
 
     // =========================================================
-    // [2. 검정 화면 프롤로그 텍스트]
+    // [2. 검정 화면 프롤로그 줄 단위 배열]
     // =========================================================
-    const PROLOGUE_TEXT =
-`2026년 12월 14일..
-오늘은 좋아하는 그녀의 생일
-오늘은 기필코 내 마음을 그녀에게 전해야겠어...!`;
+    const PROLOGUE_LINES = [
+        "2026년 12월 14일..",
+        "오늘은 좋아하는 그녀의 생일",
+        "오늘은 기필코 내 마음을 그녀에게 전해야겠어...!"
+    ];
 
     // =========================================================
     // [3. 스토리 노드 데이터]
+    // lines 배열을 쓰면 탭/클릭할 때마다 한 줄씩 순서대로 표시됩니다.
     // =========================================================
     const STORY = {
         "scene1_intro": {
             bg: ASSETS.bgDefault,
             char: ASSETS.charNormal,
             speaker: "주인공",
-            text:
-`오늘 그녀를 만나기 1시간 전.
-그녀를 12시부터 만나니 11시부터 난 행복해진다.
-그녀의 이상형으로 거듭나 고백에 성공해야지.
-이날을 위해 마법 공방에서 사온 포션을 마시자`,
+            lines: [
+                "오늘 그녀를 만나기 1시간 전.",
+                "그녀를 12시부터 만나니 11시부터 난 행복해진다.",
+                "그녀의 이상형으로 거듭나 고백에 성공해야지.",
+                "이날을 위해 마법 공방에서 사온 포션을 마시자"
+            ],
             next: "scene1_potion_choice"
         },
 
@@ -454,7 +470,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charNormal,
             speaker: "주인공",
-            text: "무엇을 마실까?",
+            lines: ["무엇을 마실까?"],
             choices: [
                 { text: "1. 감자감자 포션", next: "potion_potato_selected" },
                 { text: "2. 구마구마 포션", next: "potion_wrong_guma" },
@@ -466,7 +482,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charNormal,
             speaker: "주인공",
-            text: "이건 그녀의 이상형이 아니야 ㅜ.ㅜ",
+            lines: ["이건 그녀의 이상형이 아니야 ㅜ.ㅜ"],
             next: "ending_fail"
         },
 
@@ -474,7 +490,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charNormal,
             speaker: "주인공",
-            text: "이건 그녀의 이상형이 아니야 ㅜ.ㅜ",
+            lines: ["이건 그녀의 이상형이 아니야 ㅜ.ㅜ"],
             next: "ending_fail"
         },
 
@@ -482,9 +498,10 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charSmile,
             speaker: "주인공",
-            text:
-`맞아. 그녀는 감자상이 좋다고 했어.
-이걸 먹고 나도 감자상이 되는거야!!`,
+            lines: [
+                "맞아. 그녀는 감자상이 좋다고 했어.",
+                "이걸 먹고 나도 감자상이 되는거야!!"
+            ],
             showPotionModal: true
         },
 
@@ -492,7 +509,7 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text: "좋아. 그녀가 원하는 감자상이 되었어.",
+            lines: ["좋아. 그녀가 원하는 감자상이 되었어."],
             next: "scene2_bouquet_intro"
         },
 
@@ -500,10 +517,11 @@
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text:
-`노래를 좋아하는 그녀를 위해...
-그녀에게 노래를 하며
-CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
+            lines: [
+                "노래를 좋아하는 그녀를 위해...",
+                "그녀에게 노래를 하며",
+                "CD/LP 꽃다발을 주면서 고백을 해야겠어!!!"
+            ],
             next: "scene2_bouquet_choice"
         },
 
@@ -511,7 +529,7 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text: "어떤 꽃다발을 줘야 할까?",
+            lines: ["어떤 꽃다발을 줘야 할까?"],
             choiceLayout: "grid",
             choices: [
                 { text: "1. 리도어꽃다발2", img: ASSETS.bouquetRido2, next: "bouquet_wrong_rido2" },
@@ -524,7 +542,7 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text: "아니야... 그녀의 최애곡은 이게 아니야!!",
+            lines: ["아니야... 그녀의 최애곡은 이게 아니야!!"],
             next: "ending_fail"
         },
 
@@ -532,7 +550,7 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text: "아니야... 그녀의 최애곡은 이게 아니야!!",
+            lines: ["아니야... 그녀의 최애곡은 이게 아니야!!"],
             next: "ending_fail"
         },
 
@@ -540,7 +558,7 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text: "그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자",
+            lines: ["그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자"],
             next: "scene_final"
         },
 
@@ -548,10 +566,11 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
             speaker: "주인공",
-            text:
-`미...민아야...! 이거 받으면.. 나랑 사귀는 거다?
-...
-그렇게 나는 고백에 성공했다`,
+            lines: [
+                "미...민아야...! 이거 받으면.. 나랑 사귀는 거다?",
+                "...",
+                "그렇게 나는 고백에 성공했다"
+            ],
             next: "ending_success"
         },
 
@@ -578,6 +597,9 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
     // [4. 게임 제어 로직]
     // =========================================================
     let currentNodeId = null;
+    let currentLines = [];
+    let currentLineIndex = 0;
+    let prologueLineIndex = 0;
     let isChoiceOpen = false;
     let isPotionModalOpen = false;
 
@@ -610,6 +632,10 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
 
     initTitle();
 
+    function renderPrologueLine() {
+        blackoutText.textContent = PROLOGUE_LINES.slice(0, prologueLineIndex + 1).join("\n");
+    }
+
     function startPrologue() {
         titleScreen.style.display = "none";
         endingScreen.style.display = "none";
@@ -618,14 +644,52 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
         bgLayer.style.backgroundImage = "none";
         bgLayer.style.backgroundColor = "#000";
 
-        blackoutText.textContent = PROLOGUE_TEXT;
+        prologueLineIndex = 0;
+        renderPrologueLine();
         blackoutScreen.style.display = "flex";
     }
 
     function advanceBlackout() {
+        if (prologueLineIndex < PROLOGUE_LINES.length - 1) {
+            prologueLineIndex++;
+            renderPrologueLine();
+            return;
+        }
         blackoutScreen.style.display = "none";
         dialogueBox.style.display = "flex";
         loadNode("scene1_intro");
+    }
+
+    function syncDialogueUiAfterLineStep(node) {
+        choicesContainer.innerHTML = "";
+        choicesContainer.classList.remove("choice-grid");
+        itemModal.style.display = "none";
+        isPotionModalOpen = false;
+
+        const hasMoreLines = currentLineIndex < currentLines.length - 1;
+
+        if (hasMoreLines) {
+            isChoiceOpen = false;
+            choicesContainer.style.display = "none";
+            nextIndicator.style.display = "block";
+            return;
+        }
+
+        if (node.choices && node.choices.length > 0) {
+            isChoiceOpen = true;
+            nextIndicator.style.display = "none";
+            renderChoices(node);
+        } else {
+            isChoiceOpen = false;
+            choicesContainer.style.display = "none";
+            nextIndicator.style.display = node.showPotionModal ? "none" : "block";
+        }
+
+        if (node.showPotionModal) {
+            isPotionModalOpen = true;
+            itemModalImg.src = ASSETS.potionImg;
+            itemModal.style.display = "flex";
+        }
     }
 
     function loadNode(nodeId) {
@@ -638,7 +702,6 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             return;
         }
 
-        // 배경 설정
         if (node.bg && node.bg !== "none") {
             bgLayer.style.backgroundImage = `url('${node.bg}')`;
         } else {
@@ -646,7 +709,6 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             bgLayer.style.backgroundColor = "#000";
         }
 
-        // 인물 설정
         if (node.char) {
             charImg.src = node.char;
             charLayer.style.display = "flex";
@@ -655,33 +717,20 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
             charLayer.style.display = "none";
         }
 
-        // 화자 및 대사 출력
         speakerName.textContent = node.speaker || "";
         speakerName.style.display = node.speaker ? "block" : "none";
-        dialogueText.textContent = node.text || "";
 
-        // 선택지 여부에 따른 상태 전환
-        choicesContainer.innerHTML = "";
-        choicesContainer.classList.remove("choice-grid");
-        itemModal.style.display = "none";
-        isPotionModalOpen = false;
-
-        if (node.choices && node.choices.length > 0) {
-            isChoiceOpen = true;
-            nextIndicator.style.display = "none";
-            renderChoices(node);
+        if (Array.isArray(node.lines) && node.lines.length > 0) {
+            currentLines = node.lines;
+        } else if (typeof node.text === "string" && node.text.length > 0) {
+            currentLines = node.text.split("\n");
         } else {
-            isChoiceOpen = false;
-            nextIndicator.style.display = node.showPotionModal ? "none" : "block";
-            choicesContainer.style.display = "none";
+            currentLines = [""];
         }
 
-        // 감자감자 포션 확인 & '마신다' 버튼 모달 표시
-        if (node.showPotionModal) {
-            isPotionModalOpen = true;
-            itemModalImg.src = ASSETS.potionImg;
-            itemModal.style.display = "flex";
-        }
+        currentLineIndex = 0;
+        dialogueText.textContent = currentLines[0];
+        syncDialogueUiAfterLineStep(node);
     }
 
     function renderChoices(node) {
@@ -751,7 +800,16 @@ CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
     function advanceNode() {
         if (isChoiceOpen || isPotionModalOpen) return;
         const node = STORY[currentNodeId];
-        if (node && node.next) {
+        if (!node) return;
+
+        if (currentLineIndex < currentLines.length - 1) {
+            currentLineIndex++;
+            dialogueText.textContent = currentLines.slice(0, currentLineIndex + 1).join("\n");
+            syncDialogueUiAfterLineStep(node);
+            return;
+        }
+
+        if (node.next) {
             loadNode(node.next);
         }
     }
