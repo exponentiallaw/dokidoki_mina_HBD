@@ -64,7 +64,7 @@
             background-color: #000;
             opacity: 0;
             pointer-events: none;
-            z-index: 9;
+            z-index: 15;
             transition: opacity 0.65s ease;
         }
 
@@ -94,6 +94,38 @@
             z-index: 4;
             pointer-events: none;
             overflow: hidden;
+        }
+
+        /* 클릭할 때마다 남는 짧은 하트 잔상 레이어 */
+        #click-trail-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 24;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .click-heart-afterimage {
+            position: absolute;
+            font-size: clamp(1rem, 2.4vw, 1.55rem);
+            color: #ff85b8;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.9), 0 0 18px rgba(255, 220, 140, 0.55);
+            animation: clickHeartFade 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes clickHeartFade {
+            0% {
+                opacity: 0.95;
+                transform: translate(-50%, -50%) scale(0.55) rotate(-8deg);
+            }
+            45% {
+                opacity: 0.72;
+                transform: translate(calc(-50% + var(--drift-x, 0px) * 0.5), calc(-50% - 14px)) scale(1.15) rotate(8deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--drift-x, 0px)), calc(-50% - 30px)) scale(1.38) rotate(14deg);
+            }
         }
 
         #fireworks-layer {
@@ -196,7 +228,6 @@
             }
         }
 
-        /* 고백 성공 시 박수 이모지 파티클 */
         .clap-item {
             position: absolute;
             font-size: clamp(1.4rem, 3.5vw, 2.4rem);
@@ -743,10 +774,13 @@
         <div id="confession-aura"></div>
     </div>
 
+    <!-- 클릭할 때마다 남는 짧은 하트 잔상 레이어 -->
+    <div id="click-trail-layer" aria-hidden="true"></div>
+
     <!-- 장면 전환 페이드 오버레이 -->
     <div id="scene-fade-overlay"></div>
 
-    <div id="blackout-screen" onclick="advanceBlackout()">
+    <div id="blackout-screen" class="fade-screen is-fading" onclick="advanceBlackout()">
         <div id="blackout-text"></div>
         <div id="blackout-hint">클릭하여 계속 ▶</div>
     </div>
@@ -1011,6 +1045,7 @@
     const ytBgmIframe = document.getElementById("yt-bgm-iframe");
     const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
     const fxLayer = document.getElementById("fx-layer");
+    const clickTrailLayer = document.getElementById("click-trail-layer");
     const sceneFadeOverlay = document.getElementById("scene-fade-overlay");
     const confessionAura = document.getElementById("confession-aura");
     const fireworksLayer = document.getElementById("fireworks-layer");
@@ -1094,6 +1129,64 @@
         return audioCtx;
     }
 
+    // 클릭할 때마다 울리는 가벼운 '뾰로롱' 효과음
+    function playClickPyororongSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const notes = [783.99, 1046.5, 1318.5, 1567.98];
+        const now = ctx.currentTime;
+
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = "sine";
+            const start = now + idx * 0.032;
+            const duration = 0.14;
+
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.05, start + duration);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.11, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + duration + 0.015);
+        });
+    }
+
+    // 클릭 위치에 짧은 시간 후 사라지는 하트 잔상 생성
+    function spawnClickHeartAfterimage(clientX, clientY) {
+        const rect = gameContainer.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const x = ((clientX - rect.left) / rect.width) * 100;
+        const y = ((clientY - rect.top) / rect.height) * 100;
+
+        const heart = document.createElement("span");
+        heart.className = "click-heart-afterimage";
+        heart.textContent = "♥";
+        heart.style.left = `${Math.max(2, Math.min(98, x))}%`;
+        heart.style.top = `${Math.max(2, Math.min(98, y))}%`;
+        heart.style.setProperty("--drift-x", `${(Math.random() * 24 - 12).toFixed(1)}px`);
+
+        clickTrailLayer.appendChild(heart);
+        setTimeout(() => heart.remove(), 650);
+    }
+
+    gameContainer.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.closest("button, a")) return;
+        getAudioContext();
+        playClickPyororongSound();
+        spawnClickHeartAfterimage(e.clientX, e.clientY);
+    });
+
+    // 감자 변신 '뾰로롱' 효과음
     function playPyororongSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1152,7 +1245,6 @@
         });
     }
 
-    // 여러 사람의 환호 박수 소리 합성 (Web Audio API 필터링된 화이트 노이즈 버스트)
     function playApplauseSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1193,7 +1285,6 @@
         }
     }
 
-    // 박수 이모지 파티클 생성
     function spawnApplauseEmojis() {
         for (let i = 0; i < 18; i++) {
             setTimeout(() => {
@@ -1425,7 +1516,11 @@
         blackoutText.textContent = PROLOGUE_LINES[prologueLineIndex] || "";
     }
 
+    // '게임 시작' 버튼 클릭 시 페이드아웃 -> 프롤로그 페이드인
     function startPrologue() {
+        if (isTransitioningScreen) return;
+        isTransitioningScreen = true;
+
         getAudioContext();
         playBgmIfReady();
         clearCreditTimer();
@@ -1433,21 +1528,35 @@
         stopSuccessFireworks();
         isSceneFadeBusy = false;
         sceneFadeOverlay.classList.remove("active");
-        orientationScreen.style.display = "none";
-        creditScreen.style.display = "none";
-        titleScreen.style.display = "none";
-        endingScreen.style.display = "none";
-        dialogueBox.style.display = "none";
-        charLayer.style.display = "none";
-        bgLayer.style.backgroundImage = "none";
-        bgLayer.style.backgroundColor = "#000";
 
-        prologueLineIndex = 0;
-        renderPrologueLine();
-        blackoutScreen.style.display = "flex";
+        titleScreen.classList.add("is-fading");
+
+        setTimeout(() => {
+            orientationScreen.style.display = "none";
+            creditScreen.style.display = "none";
+            titleScreen.style.display = "none";
+            endingScreen.style.display = "none";
+            dialogueBox.style.display = "none";
+            charLayer.style.display = "none";
+            bgLayer.style.backgroundImage = "none";
+            bgLayer.style.backgroundColor = "#000";
+
+            prologueLineIndex = 0;
+            renderPrologueLine();
+            blackoutScreen.classList.add("is-fading");
+            blackoutScreen.style.display = "flex";
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    blackoutScreen.classList.remove("is-fading");
+                    isTransitioningScreen = false;
+                });
+            });
+        }, 620);
     }
 
     function advanceBlackout() {
+        if (isTransitioningScreen) return;
         getAudioContext();
         playBgmIfReady();
         if (prologueLineIndex < PROLOGUE_LINES.length - 1) {
@@ -1657,7 +1766,6 @@
             const nextIndex = currentLineIndex + 1;
             const nextText = currentLines[nextIndex];
 
-            // "그렇게 나는 고백에 성공했다" 직전 페이드아웃 -> 페이드인 & 박수 효과
             if (currentNodeId === "bouquet_right_radeon" && nextText === "그렇게 나는 고백에 성공했다") {
                 isSceneFadeBusy = true;
                 sceneFadeOverlay.classList.add("active");
@@ -1744,6 +1852,7 @@
         clearCreditTimer();
         stopConfessionFx();
         stopSuccessFireworks();
+        isTransitioningScreen = false;
         isSceneFadeBusy = false;
         sceneFadeOverlay.classList.remove("active");
         endingScreen.style.display = "none";
