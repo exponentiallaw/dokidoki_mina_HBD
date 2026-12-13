@@ -36,6 +36,17 @@
             box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
         }
 
+        /* 전체화면 모드일 때 컨테이너가 화면 전체를 채우도록 확장 */
+        #game-container:fullscreen,
+        #game-container:-webkit-full-screen {
+            width: 100vw;
+            height: 100dvh;
+            max-width: 100vw;
+            max-height: 100dvh;
+            aspect-ratio: auto;
+            box-shadow: none;
+        }
+
         /* 유튜브 BGM 플레이어(시각 영역 밖 숨김) */
         #yt-bgm-wrap {
             position: absolute;
@@ -416,7 +427,7 @@
             align-items: center;
             text-align: center;
             padding: 4% 6%;
-            gap: 3%;
+            gap: 2.6%;
         }
 
         #orientation-icon {
@@ -445,6 +456,13 @@
             border: 1px solid rgba(255, 140, 184, 0.45);
             padding: 0.8% 3%;
             border-radius: 999px;
+        }
+
+        .orientation-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         /* 화려해진 메인 타이틀 화면 */
@@ -515,8 +533,8 @@
         }
 
         .action-btn {
-            padding: 1.8% 5.5%;
-            font-size: clamp(0.82rem, 1.9vw, 1.1rem);
+            padding: 1.6% 4.8%;
+            font-size: clamp(0.8rem, 1.85vw, 1.05rem);
             font-weight: bold;
             color: #fff;
             background: linear-gradient(135deg, #ff5c98 0%, #ff8cb8 100%);
@@ -538,6 +556,11 @@
         .action-btn.secondary {
             background: #3b3b4d;
             box-shadow: none;
+        }
+
+        .action-btn.fs-btn {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            box-shadow: 0 4px 14px rgba(108, 92, 231, 0.35);
         }
 
         #ending-screen {
@@ -590,7 +613,7 @@
             position: relative;
             z-index: 12;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -640,13 +663,16 @@
         <button id="drink-btn" class="action-btn" onclick="drinkPotion()">마신다</button>
     </div>
 
-    <!-- 시작 화면 전 안내 화면 -->
+    <!-- 맨 처음 화면: 가로 화면 안내 + 전체화면 전환 버튼 -->
     <div id="orientation-screen" onclick="enterTitleScreen()">
         <div id="orientation-icon">↻ 📱</div>
         <p id="orientation-text">가로 화면으로 돌려 봐주세요!</p>
         <p id="orientation-sub">화면을 가로로 맞춘 뒤 아래 버튼을 눌러 게임 시작 화면으로 이동하세요.</p>
         <p id="orientation-bgm-tip">bgm이 들리지 않을 경우 크롬에서 실행하세요</p>
-        <button type="button" class="action-btn" onclick="event.stopPropagation(); enterTitleScreen();">게임 시작 화면으로</button>
+        <div class="orientation-actions" onclick="event.stopPropagation();">
+            <button type="button" id="enter-fullscreen-btn" class="action-btn fs-btn" onclick="requestGameFullscreen()">전체화면으로 전환</button>
+            <button type="button" class="action-btn" onclick="enterTitleScreen()">게임 시작 화면으로</button>
+        </div>
     </div>
 
     <!-- 화려해진 메인 타이틀 화면 -->
@@ -666,12 +692,14 @@
     <!-- 성공 불꽃놀이 레이어 -->
     <div id="fireworks-layer" aria-hidden="true"></div>
 
+    <!-- 마지막 엔딩 화면: 전체화면 해제 버튼 포함 -->
     <div id="ending-screen">
         <img id="ending-char-img" src="" alt="엔딩 인물">
         <h2 id="ending-title"></h2>
         <p id="ending-desc"></p>
         <div class="ending-buttons">
-            <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 >>> 링크입력예정</a>
+            <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 &gt;&gt;&gt; 링크입력예정</a>
+            <button type="button" id="exit-fullscreen-btn" class="action-btn fs-btn" onclick="exitGameFullscreen()">전체화면 해제</button>
             <button type="button" class="action-btn secondary" onclick="returnToTitle()">처음으로</button>
         </div>
     </div>
@@ -867,6 +895,8 @@
     let fireworkIntervalId = null;
 
     const gameContainer = document.getElementById("game-container");
+    const enterFullscreenBtn = document.getElementById("enter-fullscreen-btn");
+    const exitFullscreenBtn = document.getElementById("exit-fullscreen-btn");
     const ytBgmIframe = document.getElementById("yt-bgm-iframe");
     const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
     const fxLayer = document.getElementById("fx-layer");
@@ -892,6 +922,52 @@
     const endingTitle = document.getElementById("ending-title");
     const endingDesc = document.getElementById("ending-desc");
     const rewardLink = document.getElementById("reward-link");
+
+    function isFullscreenNow() {
+        return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenButtons() {
+        const active = isFullscreenNow();
+        if (enterFullscreenBtn) {
+            enterFullscreenBtn.textContent = active ? "전체화면 적용됨 ✓" : "전체화면으로 전환";
+        }
+        if (exitFullscreenBtn) {
+            exitFullscreenBtn.style.display = active ? "inline-flex" : "none";
+        }
+    }
+
+    function requestGameFullscreen() {
+        getAudioContext();
+        playBgmIfReady();
+        const target = gameContainer;
+        const req = target.requestFullscreen || target.webkitRequestFullscreen;
+        if (req) {
+            Promise.resolve(req.call(target)).then(() => {
+                syncFullscreenButtons();
+            }).catch(() => {
+                syncFullscreenButtons();
+            });
+        } else {
+            syncFullscreenButtons();
+        }
+    }
+
+    function exitGameFullscreen() {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (isFullscreenNow() && exitFn) {
+            Promise.resolve(exitFn.call(document)).then(() => {
+                syncFullscreenButtons();
+            }).catch(() => {
+                syncFullscreenButtons();
+            });
+        } else {
+            syncFullscreenButtons();
+        }
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenButtons);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);
 
     function getAudioContext() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1021,7 +1097,6 @@
         heartIntervalId = setInterval(spawnFloatingHeart, 460);
     }
 
-    // 고백 성공 불꽃놀이 연출
     function launchFireworkBurst() {
         const colors = ["#ff6fa5", "#ffd166", "#72efdd", "#c77dff", "#ff9f1c", "#ffccd5"];
         const burstColor = colors[Math.floor(Math.random() * colors.length)];
@@ -1124,6 +1199,7 @@
             titleLogoImg.onerror = () => { titleLogoImg.style.display = "none"; };
         }
         updateBgmButton();
+        syncFullscreenButtons();
     }
 
     initTitle();
@@ -1385,6 +1461,7 @@
         itemModal.style.display = "none";
         charLayer.style.display = "none";
         endingScreen.style.display = "flex";
+        syncFullscreenButtons();
 
         if (node.bg && node.bg !== "none") {
             endingScreen.style.backgroundImage = `url('${node.bg}')`;
