@@ -36,6 +36,51 @@
             box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
         }
 
+        /* 유튜브 BGM 플레이어(시각 영역 밖 숨김) */
+        #yt-bgm-wrap {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-6px, -4px) rotate(-0.6deg); }
+            30% { transform: translate(6px, 3px) rotate(0.6deg); }
+            45% { transform: translate(-5px, 4px) rotate(-0.4deg); }
+            60% { transform: translate(5px, -3px) rotate(0.4deg); }
+            75% { transform: translate(-3px, 2px) rotate(-0.2deg); }
+            90% { transform: translate(3px, -2px) rotate(0.2deg); }
+        }
+
+        .shake-effect {
+            animation: screenShake 0.45s ease-in-out;
+        }
+
+        #bgm-toggle-btn {
+            position: absolute;
+            top: 2.5%;
+            right: 2.5%;
+            z-index: 25;
+            padding: 0.7% 2.2%;
+            font-size: clamp(0.68rem, 1.45vw, 0.85rem);
+            font-weight: bold;
+            color: #fff;
+            background: rgba(20, 20, 32, 0.78);
+            border: 1.5px solid rgba(255, 165, 200, 0.75);
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        #bgm-toggle-btn:active {
+            transform: scale(0.96);
+        }
+
         #bg-layer {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -165,52 +210,34 @@
             flex-wrap: nowrap;
             justify-content: center;
             align-items: center;
-            gap: 2%;
+            gap: 2.2%;
         }
 
         .choice-card {
-            flex: 0 0 30%;
+            flex: 0 0 29%;
             max-width: 245px;
-            height: 68%;
-            padding: 1.5%;
-            font-size: clamp(0.72rem, 1.65vw, 0.96rem);
-            font-weight: bold;
-            color: #fff;
-            background: rgba(24, 22, 34, 0.92);
-            border: 2px solid #ff85b3;
-            border-radius: 12px;
+            height: 64%;
+            padding: 2%;
+            background: #ffffff;
+            border: 3px solid #ff85b3;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
             cursor: pointer;
             display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            gap: 4%;
+            overflow: hidden;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
         .choice-card:active {
             transform: scale(0.97);
-            border-color: #ffd1e3;
+            border-color: #ff4f90;
         }
 
-        .choice-card-thumb {
+        .choice-card img {
             width: 100%;
-            height: 76%;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            color: #ccc;
-            font-size: clamp(0.68rem, 1.4vw, 0.85rem);
-        }
-
-        .choice-card-thumb img {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
+            height: 100%;
             object-fit: contain;
         }
 
@@ -263,12 +290,46 @@
             50% { opacity: 0.3; }
         }
 
+        /* 가로 화면 안내 화면(게임 시작 화면보다 먼저 표시) */
+        #orientation-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #12121b;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4% 6%;
+            gap: 4%;
+        }
+
+        #orientation-icon {
+            font-size: clamp(2rem, 6vw, 3.4rem);
+            line-height: 1;
+            color: #ff8cb8;
+        }
+
+        #orientation-text {
+            font-size: clamp(1rem, 2.5vw, 1.55rem);
+            font-weight: bold;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        #orientation-sub {
+            font-size: clamp(0.75rem, 1.65vw, 0.98rem);
+            color: #b8bccd;
+        }
+
+        /* 메인 타이틀 화면 */
         #title-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
             background-color: #ffffff;
             z-index: 10;
-            display: flex;
+            display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
@@ -280,18 +341,9 @@
         #title-logo-img {
             width: 82%;
             max-width: 780px;
-            max-height: 55%;
+            max-height: 58%;
             height: auto;
             object-fit: contain;
-        }
-
-        #landscape-notice {
-            font-size: clamp(0.78rem, 1.8vw, 1.02rem);
-            font-weight: bold;
-            color: #e04882;
-            background: rgba(255, 92, 152, 0.1);
-            padding: 1% 3.5%;
-            border-radius: 999px;
         }
 
         .action-btn {
@@ -371,6 +423,19 @@
 <body>
 
 <div id="game-container">
+    <!-- 유튜브 배경음악 컨테이너 -->
+    <div id="yt-bgm-wrap">
+        <iframe
+            id="yt-bgm-iframe"
+            src=""
+            title="Green Day - Last Night on Earth"
+            allow="autoplay; encrypted-media"
+            referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+    </div>
+
+    <button id="bgm-toggle-btn" type="button" onclick="toggleBgm()">BGM OFF</button>
+
     <div id="bg-layer"></div>
     <div id="character-layer">
         <img id="character-img" src="" alt="인물">
@@ -394,10 +459,18 @@
         <button id="drink-btn" class="action-btn" onclick="drinkPotion()">마신다</button>
     </div>
 
+    <!-- 1단계: 게임 시작 화면 전에 먼저 나오는 가로 화면 안내 화면 -->
+    <div id="orientation-screen" onclick="enterTitleScreen()">
+        <div id="orientation-icon">↻ 📱</div>
+        <p id="orientation-text">가로 화면으로 돌려 봐주세요!</p>
+        <p id="orientation-sub">화면을 가로로 맞춘 뒤 아래 버튼을 눌러 타이틀 화면으로 이동하세요.</p>
+        <button type="button" class="action-btn" onclick="event.stopPropagation(); enterTitleScreen();">타이틀 화면으로</button>
+    </div>
+
+    <!-- 2단계: 메인 타이틀 화면 -->
     <div id="title-screen">
         <img id="title-logo-img" src="" alt="두근두근 민아 생일 축하 대작전!">
-        <p id="landscape-notice">가로 화면으로 돌려 봐주세요!</p>
-        <button class="action-btn" onclick="startPrologue()">게임 시작</button>
+        <button type="button" class="action-btn" onclick="startPrologue()">게임 시작</button>
     </div>
 
     <div id="ending-screen">
@@ -406,7 +479,7 @@
         <p id="ending-desc"></p>
         <div class="ending-buttons">
             <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 >>> 링크입력예정</a>
-            <button class="action-btn secondary" onclick="returnToTitle()">처음으로</button>
+            <button type="button" class="action-btn secondary" onclick="returnToTitle()">처음으로</button>
         </div>
     </div>
 </div>
@@ -429,6 +502,10 @@
         bouquetRido1: "두근생축_리도어꽃다발1.png",
         bouquetRadeon: "두근생축_라데어꽃다발.png",
 
+        // 배경음악 유튜브 영상 ID (https://www.youtube.com/watch?v=oVZg-WwgivI)
+        youtubeBgmId: "oVZg-WwgivI",
+
+        // 성공 엔딩 보상 링크
         successRewardUrl: "https://example.com"
     };
 
@@ -492,6 +569,15 @@
             showPotionModal: true
         },
 
+        "potion_gulp_reaction": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charSmile,
+            speaker: "주인공",
+            shake: true,
+            lines: ["꿀꺽꿀꺽..."],
+            next: "after_drink_potion"
+        },
+
         "after_drink_potion": {
             bg: ASSETS.bgDefault,
             char: ASSETS.charPotato,
@@ -546,7 +632,7 @@
             char: ASSETS.charSuccess,
             speaker: "주인공",
             lines: [
-                "그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자",
+                "두근... 두근...",
                 "미...민아야...! 이거 받으면.. 나랑 사귀는 거다?",
                 "...",
                 "그렇게 나는 고백에 성공했다"
@@ -580,7 +666,12 @@
     let prologueLineIndex = 0;
     let isChoiceOpen = false;
     let isPotionModalOpen = false;
+    let isBgmActive = false;
 
+    const gameContainer = document.getElementById("game-container");
+    const ytBgmIframe = document.getElementById("yt-bgm-iframe");
+    const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
+    const orientationScreen = document.getElementById("orientation-screen");
     const titleScreen = document.getElementById("title-screen");
     const titleLogoImg = document.getElementById("title-logo-img");
     const blackoutScreen = document.getElementById("blackout-screen");
@@ -601,11 +692,63 @@
     const endingDesc = document.getElementById("ending-desc");
     const rewardLink = document.getElementById("reward-link");
 
+    function updateBgmButton() {
+        bgmToggleBtn.textContent = isBgmActive ? "BGM ON ♪" : "BGM OFF";
+    }
+
+    function buildYoutubeEmbedUrl(autoplay) {
+        const videoId = ASSETS.youtubeBgmId;
+        if (!videoId) return "";
+        const params = new URLSearchParams({
+            autoplay: autoplay ? "1" : "0",
+            loop: "1",
+            playlist: videoId,
+            playsinline: "1",
+            rel: "0"
+        });
+        return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
+    function playBgmIfReady() {
+        if (!ASSETS.youtubeBgmId) return;
+        if (!isBgmActive) {
+            isBgmActive = true;
+            ytBgmIframe.src = buildYoutubeEmbedUrl(true);
+            updateBgmButton();
+        }
+    }
+
+    function toggleBgm() {
+        if (!ASSETS.youtubeBgmId) return;
+        if (isBgmActive) {
+            isBgmActive = false;
+            ytBgmIframe.src = "";
+            updateBgmButton();
+        } else {
+            isBgmActive = true;
+            ytBgmIframe.src = buildYoutubeEmbedUrl(true);
+            updateBgmButton();
+        }
+    }
+
+    function enterTitleScreen() {
+        playBgmIfReady();
+        orientationScreen.style.display = "none";
+        titleScreen.style.display = "flex";
+    }
+
+    function triggerScreenShake() {
+        gameContainer.classList.remove("shake-effect");
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add("shake-effect");
+    }
+
     function initTitle() {
         if (ASSETS.titleLogo) {
             titleLogoImg.src = ASSETS.titleLogo;
             titleLogoImg.onerror = () => { titleLogoImg.style.display = "none"; };
         }
+        updateBgmButton();
     }
 
     initTitle();
@@ -615,6 +758,8 @@
     }
 
     function startPrologue() {
+        playBgmIfReady();
+        orientationScreen.style.display = "none";
         titleScreen.style.display = "none";
         endingScreen.style.display = "none";
         dialogueBox.style.display = "none";
@@ -628,6 +773,7 @@
     }
 
     function advanceBlackout() {
+        playBgmIfReady();
         if (prologueLineIndex < PROLOGUE_LINES.length - 1) {
             prologueLineIndex++;
             renderPrologueLine();
@@ -688,6 +834,10 @@
         currentNodeId = nodeId;
         const node = STORY[nodeId];
         if (!node) return;
+
+        if (node.shake) {
+            triggerScreenShake();
+        }
 
         if (node.isEnding) {
             showEnding(node);
@@ -750,27 +900,18 @@
             if (node.choiceLayout === "grid") {
                 const card = document.createElement("button");
                 card.className = "choice-card";
-
-                const thumb = document.createElement("div");
-                thumb.className = "choice-card-thumb";
-                thumb.textContent = "이미지 준비중";
+                card.type = "button";
+                card.setAttribute("aria-label", choice.text);
 
                 if (choice.img) {
                     const img = document.createElement("img");
                     img.src = choice.img;
                     img.alt = choice.text;
-                    img.onload = () => {
-                        thumb.textContent = "";
-                        thumb.appendChild(img);
-                    };
+                    card.appendChild(img);
                 }
 
-                const label = document.createElement("span");
-                label.textContent = choice.text;
-
-                card.appendChild(thumb);
-                card.appendChild(label);
                 card.onclick = () => {
+                    playBgmIfReady();
                     isChoiceOpen = false;
                     choicesContainer.style.display = "none";
                     loadNode(choice.next);
@@ -779,6 +920,7 @@
             } else {
                 const btn = document.createElement("button");
                 btn.className = "choice-btn";
+                btn.type = "button";
                 btn.textContent = choice.text;
 
                 if (ASSETS.choiceBtn) {
@@ -788,6 +930,7 @@
                 }
 
                 btn.onclick = () => {
+                    playBgmIfReady();
                     isChoiceOpen = false;
                     choicesContainer.style.display = "none";
                     loadNode(choice.next);
@@ -800,12 +943,14 @@
     }
 
     function drinkPotion() {
+        playBgmIfReady();
         isPotionModalOpen = false;
         itemModal.style.display = "none";
-        loadNode("after_drink_potion");
+        loadNode("potion_gulp_reaction");
     }
 
     function advanceNode() {
+        playBgmIfReady();
         if (isChoiceOpen || isPotionModalOpen) return;
         const node = STORY[currentNodeId];
         if (!node) return;
@@ -875,6 +1020,7 @@
         itemModal.style.display = "none";
         blackoutScreen.style.display = "none";
         charLayer.style.display = "none";
+        orientationScreen.style.display = "none";
         titleScreen.style.display = "flex";
     }
 </script>
