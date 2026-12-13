@@ -415,7 +415,17 @@
             50% { opacity: 0.3; }
         }
 
-        /* 가로 화면 안내 화면(게임 시작 화면 전에 표시) */
+        /* 페이드 전환 공통 클래스 */
+        .fade-screen {
+            opacity: 1;
+            transition: opacity 0.65s ease;
+        }
+
+        .fade-screen.is-fading {
+            opacity: 0;
+        }
+
+        /* 첫 화면: 가로 화면 안내 + 전체화면 전환 버튼 (버튼 클릭으로만 이동) */
         #orientation-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -428,6 +438,7 @@
             text-align: center;
             padding: 4% 6%;
             gap: 2.2%;
+            cursor: default;
         }
 
         #orientation-icon {
@@ -473,6 +484,37 @@
             flex-wrap: wrap;
             justify-content: center;
             margin-top: 0.5%;
+        }
+
+        /* 영화 오프닝 크레딧 화면 */
+        #credit-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 45%, #1f192e 0%, #09090f 75%, #000000 100%);
+            z-index: 11;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5% 8%;
+            gap: 18px;
+            cursor: pointer;
+        }
+
+        #credit-presenter {
+            font-size: clamp(1.5rem, 4.4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            text-shadow: 0 0 24px rgba(255, 155, 200, 0.45);
+        }
+
+        #credit-tester {
+            font-size: clamp(0.78rem, 1.75vw, 1.05rem);
+            font-weight: 500;
+            color: #d0d4e6;
+            letter-spacing: 0.02em;
         }
 
         /* 화려해진 메인 타이틀 화면 */
@@ -674,7 +716,7 @@
     </div>
 
     <!-- 맨 처음 화면: 버튼 클릭으로만 전환 -->
-    <div id="orientation-screen">
+    <div id="orientation-screen" class="fade-screen">
         <div id="orientation-icon">↻ 📱</div>
         <p id="orientation-text">가로 화면으로 돌려 봐주세요!</p>
         <p id="orientation-sub">화면을 가로로 맞춘 뒤 아래 버튼을 눌러 게임 시작 화면으로 이동하세요.</p>
@@ -682,12 +724,18 @@
         <p id="orientation-bgm-tip">bgm이 들리지 않을 경우 크롬에서 실행하세요</p>
         <div class="orientation-actions">
             <button type="button" id="enter-fullscreen-btn" class="action-btn fs-btn" onclick="requestGameFullscreen()">전체화면으로 전환</button>
-            <button type="button" class="action-btn" onclick="enterTitleScreen()">게임 시작 화면으로</button>
+            <button type="button" class="action-btn" onclick="enterOpeningCredit()">게임 시작 화면으로</button>
         </div>
     </div>
 
+    <!-- 영화 오프닝 크레딧 화면 -->
+    <div id="credit-screen" class="fade-screen is-fading" onclick="finishOpeningCredit()">
+        <p id="credit-presenter">exponentiallaw 제공</p>
+        <p id="credit-tester">베타테스터 I양께 감사드립니다</p>
+    </div>
+
     <!-- 화려해진 메인 타이틀 화면 -->
-    <div id="title-screen">
+    <div id="title-screen" class="fade-screen is-fading">
         <div id="title-sparkles" aria-hidden="true">
             <span class="title-twinkle" style="top: 14%; left: 16%; font-size: 1.5rem; animation-delay: 0s;">✦</span>
             <span class="title-twinkle" style="top: 22%; right: 18%; font-size: 1.7rem; animation-delay: 0.5s;">♥</span>
@@ -901,6 +949,8 @@
     let isChoiceOpen = false;
     let isPotionModalOpen = false;
     let isBgmActive = false;
+    let isTransitioningScreen = false;
+    let creditTimerId = null;
     let audioCtx = null;
     let heartIntervalId = null;
     let fireworkIntervalId = null;
@@ -914,6 +964,7 @@
     const confessionAura = document.getElementById("confession-aura");
     const fireworksLayer = document.getElementById("fireworks-layer");
     const orientationScreen = document.getElementById("orientation-screen");
+    const creditScreen = document.getElementById("credit-screen");
     const titleScreen = document.getElementById("title-screen");
     const titleLogoImg = document.getElementById("title-logo-img");
     const blackoutScreen = document.getElementById("blackout-screen");
@@ -992,7 +1043,6 @@
         return audioCtx;
     }
 
-    // 강화된 감자 변신 '뾰로롱' 효과음
     function playPyororongSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1051,7 +1101,6 @@
         });
     }
 
-    // 강화된 감자 변신 반짝임 스파클 생성
     function spawnPotatoSparkles() {
         charImg.classList.remove("transform-glow");
         void charImg.offsetWidth;
@@ -1193,11 +1242,61 @@
         }
     }
 
-    function enterTitleScreen() {
+    function clearCreditTimer() {
+        if (creditTimerId) {
+            clearTimeout(creditTimerId);
+            creditTimerId = null;
+        }
+    }
+
+    // 첫 화면 -> 페이드아웃 후 영화 크레딧 페이드인
+    function enterOpeningCredit() {
+        if (isTransitioningScreen) return;
+        isTransitioningScreen = true;
+        clearCreditTimer();
         getAudioContext();
         playBgmIfReady();
-        orientationScreen.style.display = "none";
-        titleScreen.style.display = "flex";
+
+        orientationScreen.classList.add("is-fading");
+
+        setTimeout(() => {
+            orientationScreen.style.display = "none";
+            creditScreen.style.display = "flex";
+            creditScreen.classList.add("is-fading");
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    creditScreen.classList.remove("is-fading");
+                    isTransitioningScreen = false;
+                });
+            });
+
+            creditTimerId = setTimeout(() => {
+                finishOpeningCredit();
+            }, 2600);
+        }, 620);
+    }
+
+    // 영화 크레딧 -> 페이드아웃 후 메인 타이틀 화면 페이드인
+    function finishOpeningCredit() {
+        if (isTransitioningScreen || creditScreen.style.display === "none") return;
+        isTransitioningScreen = true;
+        clearCreditTimer();
+
+        creditScreen.classList.add("is-fading");
+
+        setTimeout(() => {
+            creditScreen.style.display = "none";
+            titleScreen.style.display = "flex";
+            titleScreen.classList.add("is-fading");
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    titleScreen.classList.remove("is-fading");
+                    isTransitioningScreen = false;
+                });
+            });
+        }, 620);
     }
 
     function triggerScreenShake() {
@@ -1224,9 +1323,11 @@
     function startPrologue() {
         getAudioContext();
         playBgmIfReady();
+        clearCreditTimer();
         stopConfessionFx();
         stopSuccessFireworks();
         orientationScreen.style.display = "none";
+        creditScreen.style.display = "none";
         titleScreen.style.display = "none";
         endingScreen.style.display = "none";
         dialogueBox.style.display = "none";
@@ -1507,6 +1608,7 @@
     }
 
     function returnToTitle() {
+        clearCreditTimer();
         stopConfessionFx();
         stopSuccessFireworks();
         endingScreen.style.display = "none";
@@ -1516,6 +1618,8 @@
         blackoutScreen.style.display = "none";
         charLayer.style.display = "none";
         orientationScreen.style.display = "none";
+        creditScreen.style.display = "none";
+        titleScreen.classList.remove("is-fading");
         titleScreen.style.display = "flex";
     }
 </script>
