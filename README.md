@@ -159,19 +159,21 @@
             transform: scale(0.98);
         }
 
-        .choice-grid {
+        /* 꽃다발 3개 가로 배열 */
+        #choices-container.choice-grid {
+            display: flex;
             flex-direction: row;
             flex-wrap: nowrap;
             justify-content: center;
             align-items: center;
-            gap: 2.2%;
+            gap: 2%;
         }
 
         .choice-card {
-            width: 29%;
+            flex: 0 0 30%;
             max-width: 245px;
-            height: 66%;
-            padding: 1.6%;
+            height: 68%;
+            padding: 1.5%;
             font-size: clamp(0.72rem, 1.65vw, 0.96rem);
             font-weight: bold;
             color: #fff;
@@ -428,7 +430,7 @@
         bouquetRido1: "두근생축_리도어꽃다발1.png",
         bouquetRadeon: "두근생축_라데어꽃다발.png",
 
-        successRewardUrl: "https://example.com"
+        successRewardUrl: "[https://example.com](https://example.com)"
     };
 
     const PROLOGUE_LINES = [
@@ -542,17 +544,10 @@
 
         "bouquet_right_radeon": {
             bg: ASSETS.bgDefault,
-            char: ASSETS.charPotato,
-            speaker: "주인공",
-            lines: ["그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자"],
-            next: "scene_final"
-        },
-
-        "scene_final": {
-            bg: ASSETS.bgDefault,
-            char: ASSETS.charPotato,
+            char: ASSETS.charSuccess,
             speaker: "주인공",
             lines: [
+                "그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자",
                 "미...민아야...! 이거 받으면.. 나랑 사귀는 거다?",
                 "...",
                 "그렇게 나는 고백에 성공했다"
