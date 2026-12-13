@@ -1,12 +1,9 @@
-# dokidoki_mina_HBD
-두근두근생일축하대작전
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>커스텀 UI 미연시 게임</title>
+    <title>두근두근 민아 생일 축하 대작전!</title>
     <style>
         * {
             box-sizing: border-box;
@@ -17,7 +14,7 @@
         }
 
         body {
-            background-color: #111;
+            background-color: #0d0d12;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -26,37 +23,38 @@
             color: #fff;
         }
 
-        /* 전체 게임 프레임 (16:9 비율) */
+        /* 16:9 게임 프레임 */
         #game-container {
             width: 100%;
             max-width: 960px;
             aspect-ratio: 16 / 9;
-            background-color: #222;
+            background-color: #000;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
             border-radius: 12px;
         }
 
-        /* [레이어 1] 메인 배경 이미지 */
+        /* 배경 레이어 */
         #bg-layer {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
             background-size: cover;
             background-position: center;
-            transition: background-image 0.4s ease-in-out;
+            background-color: #000;
+            transition: background-image 0.4s ease;
             z-index: 1;
         }
 
-        /* [레이어 2] 인물(캐릭터) 스탠딩 이미지 */
+        /* 인물 스탠딩 레이어 */
         #character-layer {
             position: absolute;
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            height: 88%;
+            height: 86%;
             z-index: 2;
-            display: flex;
+            display: none;
             justify-content: center;
             align-items: flex-end;
             pointer-events: none;
@@ -68,73 +66,158 @@
             object-fit: contain;
         }
 
-        /* [레이어 3] 선택지 전용 뒷배경 오버레이 (선택지 등장 시 활성화) */
-        #choice-bg-layer {
+        /* 검정 화면 내레이션(프롤로그) */
+        #blackout-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.45); /* 기본 어두운 필터 */
-            background-size: cover;
-            background-position: center;
+            background-color: #000;
             z-index: 6;
             display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            cursor: pointer;
         }
 
-        /* [레이어 4] 선택지 버튼 영역 */
+        #blackout-text {
+            font-size: 1.35rem;
+            line-height: 2;
+            color: #f4f4f8;
+            white-space: pre-line;
+        }
+
+        #blackout-hint {
+            margin-top: 36px;
+            font-size: 0.95rem;
+            color: #9aa0b4;
+            animation: blink 1.2s infinite;
+        }
+
+        /* 아이템 팝업 및 인터랙션 오버레이 */
+        #item-modal {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.72);
+            z-index: 8;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        #item-modal-img {
+            max-height: 52%;
+            max-width: 70%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 18px rgba(255, 220, 120, 0.45));
+        }
+
+        /* 선택지 컨테이너 */
         #choices-container {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55);
             z-index: 7;
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
+            padding: 20px;
         }
 
         .choice-btn {
-            width: 65%;
-            max-width: 520px;
-            min-height: 60px;
-            padding: 15px 30px;
-            font-size: 1.15rem;
+            width: 68%;
+            max-width: 540px;
+            min-height: 62px;
+            padding: 12px 26px;
+            font-size: 1.1rem;
             font-weight: bold;
             color: #fff;
-            /* 기본 버튼 스타일 (UI 이미지 적용 시 아래 background-image가 덮어씀) */
-            background-color: rgba(30, 30, 45, 0.9);
-            border: 2px solid #ff758c;
+            background-color: rgba(35, 25, 45, 0.92);
+            border: 2px solid #ff85b3;
             border-radius: 12px;
-            /* 커스텀 UI 이미지 적용 속성 */
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
             cursor: pointer;
-            transition: transform 0.15s, filter 0.15s;
+            transition: transform 0.15s ease, filter 0.15s ease;
             display: flex;
             justify-content: center;
             align-items: center;
             text-align: center;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.85);
         }
 
         .choice-btn:hover {
             transform: scale(1.03);
-            filter: brightness(1.15);
+            filter: brightness(1.12);
         }
 
-        /* [레이어 5] 대화창 UI */
+        /* 이미지 카드형 선택지(꽃다발 3종 등) */
+        .choice-grid {
+            flex-direction: row;
+            gap: 20px;
+        }
+
+        .choice-card {
+            width: 240px;
+            min-height: 220px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(24, 22, 34, 0.92);
+            border: 2px solid #ff85b3;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-4px);
+            border-color: #ffd1e3;
+        }
+
+        .choice-card-thumb {
+            width: 100%;
+            height: 150px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .choice-card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 대화창 UI */
         #dialogue-box {
             position: absolute;
             bottom: 20px;
             left: 5%;
             width: 90%;
-            height: 180px;
-            /* 기본 대화창 스타일 */
-            background-color: rgba(15, 15, 25, 0.88);
-            border: 2px solid rgba(255, 182, 193, 0.6);
+            height: 175px;
+            background: rgba(15, 15, 25, 0.9);
+            border: 2px solid rgba(255, 165, 200, 0.7);
             border-radius: 15px;
-            /* 커스텀 대화창 이미지 적용 속성 */
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
-            padding: 32px 35px 20px 35px;
+            padding: 28px 32px 18px 32px;
             z-index: 5;
             cursor: pointer;
             display: none;
@@ -142,39 +225,29 @@
             justify-content: space-between;
         }
 
-        /* 화자 이름표 UI */
         #speaker-name {
             position: absolute;
-            top: -20px;
-            left: 25px;
-            min-width: 120px;
-            height: 38px;
-            padding: 0 20px;
-            /* 기본 이름표 스타일 */
-            background-color: #ff758c;
-            border-radius: 20px;
-            /* 커스텀 이름표 이미지 적용 속성 */
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
+            top: -18px;
+            left: 24px;
+            background: #ff6fa5;
             color: #fff;
+            padding: 4px 18px;
+            border-radius: 20px;
             font-weight: bold;
-            font-size: 1.05rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-size: 0.98rem;
         }
 
         #dialogue-text {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             line-height: 1.6;
-            color: #f5f5f5;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            color: #f7f7fb;
+            white-space: pre-line;
         }
 
         #next-indicator {
             align-self: flex-end;
-            font-size: 0.9rem;
-            color: #ff9eb5;
+            font-size: 0.88rem;
+            color: #ff9ec2;
             animation: blink 1s infinite;
         }
 
@@ -183,11 +256,11 @@
             50% { opacity: 0.3; }
         }
 
-        /* [레이어 6] 타이틀 화면 & 결말 화면 공통 */
-        .full-screen-overlay {
+        /* 메인 타이틀 화면 */
+        #title-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.65);
+            background: rgba(15, 12, 24, 0.78);
             background-size: cover;
             background-position: center;
             z-index: 10;
@@ -197,72 +270,82 @@
             align-items: center;
             text-align: center;
             padding: 30px;
+            gap: 28px;
         }
 
-        #title-screen h1 {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.9);
+        #title-logo-img {
+            max-width: 72%;
+            max-height: 55%;
+            object-fit: contain;
         }
 
-        #title-screen p {
+        .action-btn {
+            padding: 14px 38px;
             font-size: 1.15rem;
-            color: #eee;
-            margin-bottom: 40px;
-            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.9);
-        }
-
-        /* 타이틀 및 결말용 메인 버튼 UI */
-        .ui-btn {
-            min-width: 220px;
-            min-height: 55px;
-            padding: 14px 35px;
-            font-size: 1.2rem;
             font-weight: bold;
             color: #fff;
-            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            background: linear-gradient(135deg, #ff6fa5 0%, #ff94be 100%);
             border: none;
             border-radius: 30px;
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            transition: transform 0.2s, filter 0.2s;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            transition: transform 0.2s ease, filter 0.2s ease;
         }
 
-        .ui-btn:hover {
+        .action-btn:hover {
             transform: translateY(-2px);
-            filter: brightness(1.1);
+            filter: brightness(1.08);
         }
 
+        .action-btn.secondary {
+            background: #3b3b4d;
+        }
+
+        /* 엔딩 화면 */
         #ending-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000;
+            background-size: cover;
+            background-position: center;
+            z-index: 10;
             display: none;
-            background-color: rgba(10, 10, 18, 0.9);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        #ending-char-img {
+            max-height: 55%;
+            max-width: 75%;
+            object-fit: contain;
+            margin-bottom: 12px;
+            display: none;
         }
 
         #ending-title {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-            color: #ff9eb5;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.9);
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.85);
         }
 
         #ending-desc {
-            font-size: 1.2rem;
-            line-height: 1.6;
-            max-width: 620px;
-            margin-bottom: 35px;
-            color: #f0f0f0;
-            text-shadow: 1px 1px 5px rgba(0,0,0,0.9);
+            font-size: 1.15rem;
+            line-height: 1.65;
+            max-width: 640px;
+            margin-bottom: 22px;
+            white-space: pre-line;
+            text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.85);
         }
 
-        .ending-actions {
+        .ending-buttons {
             display: flex;
-            gap: 15px;
+            gap: 14px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -271,293 +354,453 @@
 <body>
 
 <div id="game-container">
-    <!-- 1. 기본 배경 레이어 -->
+    <!-- 배경 & 인물 레이어 -->
     <div id="bg-layer"></div>
-
-    <!-- 2. 인물 스탠딩 레이어 -->
     <div id="character-layer">
-        <img id="character-img" src="" alt="" style="display: none;">
+        <img id="character-img" src="" alt="인물">
     </div>
 
-    <!-- 3. 선택지 뒷배경 레이어 -->
-    <div id="choice-bg-layer"></div>
+    <!-- 시작 버튼 후 검정 화면 프롤로그 -->
+    <div id="blackout-screen" onclick="advanceBlackout()">
+        <div id="blackout-text"></div>
+        <div id="blackout-hint">클릭하여 계속 ▶</div>
+    </div>
 
-    <!-- 4. 선택지 버튼 컨테이너 -->
-    <div id="choices-container"></div>
-
-    <!-- 5. 대화창 UI -->
-    <div id="dialogue-box" onclick="nextStep()">
-        <div id="speaker-name">이름</div>
-        <div id="dialogue-text">대사 내용</div>
+    <!-- 대화창 -->
+    <div id="dialogue-box" onclick="advanceNode()">
+        <div id="speaker-name">주인공</div>
+        <div id="dialogue-text"></div>
         <div id="next-indicator">클릭하여 계속 ▼</div>
     </div>
 
-    <!-- 6. 타이틀 화면 -->
-    <div id="title-screen" class="full-screen-overlay">
-        <h1 id="game-title">게임 제목</h1>
-        <p id="game-subtitle">부제목을 입력하세요</p>
-        <button id="start-btn" class="ui-btn" onclick="startGame()">게임 시작</button>
+    <!-- 선택지 영역 -->
+    <div id="choices-container"></div>
+
+    <!-- 아이템 확인 및 '마신다' 인터랙션 모달 -->
+    <div id="item-modal">
+        <img id="item-modal-img" src="" alt="아이템">
+        <button id="drink-btn" class="action-btn" onclick="drinkPotion()">마신다</button>
     </div>
 
-    <!-- 7. 결말 화면 -->
-    <div id="ending-screen" class="full-screen-overlay">
-        <h2 id="ending-title">결말 제목</h2>
-        <p id="ending-desc">결말 설명</p>
-        <div class="ending-actions">
-            <a id="reward-link" href="#" target="_blank" class="ui-btn" style="display: none;">보상 링크 이동</a>
-            <button id="restart-btn" class="ui-btn" onclick="resetGame()">처음으로</button>
+    <!-- 메인 타이틀 화면 -->
+    <div id="title-screen">
+        <img id="title-logo-img" src="" alt="두근두근 민아 생일 축하 대작전!">
+        <button class="action-btn" onclick="startPrologue()">게임 시작</button>
+    </div>
+
+    <!-- 엔딩 화면 -->
+    <div id="ending-screen">
+        <img id="ending-char-img" src="" alt="엔딩 인물">
+        <h2 id="ending-title"></h2>
+        <p id="ending-desc"></p>
+        <div class="ending-buttons">
+            <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 >>> 링크입력예정</a>
+            <button class="action-btn secondary" onclick="returnToTitle()">처음으로</button>
         </div>
     </div>
 </div>
 
 <script>
-    // ========================================================
-    // [1. 커스텀 UI 및 공통 이미지 설정]
-    // 준비하신 이미지 파일 경로를 따옴표 안에 입력하세요. (비워두면 기본 디자인 적용)
-    // ========================================================
-    const UI_ASSETS = {
-        titleBg: "",        // 타이틀 화면 배경 이미지 (예: "images/title_bg.jpg")
-        startBtnImg: "",    // 시작 버튼 이미지 (예: "images/btn_start.png")
-        dialogueBoxImg: "", // 대화창 프레임 이미지 (예: "images/ui_dialogue.png")
-        nameTagImg: "",     // 이름표 배경 이미지 (예: "images/ui_nametag.png")
-        choiceBgDefault: "",// 선택지 등장 시 기본 뒷배경 이미지 (예: "images/bg_choice.png")
-        choiceBtnImg: "",   // 선택지 버튼 이미지 (예: "images/ui_choice_btn.png")
-        endingBtnImg: ""    // 결말 화면 버튼 이미지 (예: "images/ui_ending_btn.png")
+    // =========================================================
+    // [1. 에셋 경로 설정] 실제 파일명과 확장자에 맞춰 수정하세요.
+    // =========================================================
+    const ASSETS = {
+        titleLogo: "두근생축_타이틀타이포.png",
+        bgDefault: "두근생축_배경01.jpg",
+        bgSuccess: "두근생축_배경02.png",
+        choiceBtn: "두근생축_선택지.png",
+
+        charNormal: "두근생축_등대기본표정.png",
+        charSmile: "두근생축_등대웃음.png",
+        charPotato: "두근생축_감자등대.png",
+        charSuccess: "두근생축_성공인물.png",
+
+        potionImg: "두근생축_감자감자포션.png",
+
+        // 두 번째 장면 꽃다발 선택지 3종 이미지
+        bouquetRido2: "두근생축_리도어꽃다발2.png",
+        bouquetRido1: "두근생축_리도어꽃다발1.png",
+        bouquetRadeon: "두근생축_라데어꽃다발.png",
+
+        // 성공 엔딩 보상 링크 (실제 URL로 교체)
+        successRewardUrl: "https://example.com"
     };
 
-    // ========================================================
-    // [2. 시나리오 및 장면별 이미지 설정]
-    // ========================================================
-    const SCENARIO = {
-        "start": {
-            bg: "",         // 장면 배경 (예: "images/bg_room.jpg")
-            char: "",       // 인물 이미지 (배경 투명 PNG 권장, 예: "images/char_normal.png")
-            speaker: "인물 이름",
-            text: "여기에 첫 번째 대사가 들어갑니다.",
-            next: "scene_choice"
+    // =========================================================
+    // [2. 검정 화면 프롤로그 텍스트]
+    // =========================================================
+    const PROLOGUE_TEXT =
+`2026년 12월 14일..
+오늘은 좋아하는 그녀의 생일
+오늘은 기필코 내 마음을 그녀에게 전해야겠어...!`;
+
+    // =========================================================
+    // [3. 스토리 노드 데이터]
+    // =========================================================
+    const STORY = {
+        "scene1_intro": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charNormal,
+            speaker: "주인공",
+            text:
+`오늘 그녀를 만나기 1시간 전.
+그녀를 12시부터 만나니 11시부터 난 행복해진다.
+그녀의 이상형으로 거듭나 고백에 성공해야지.
+이날을 위해 마법 공방에서 사온 포션을 마시자`,
+            next: "scene1_potion_choice"
         },
-        "scene_choice": {
-            bg: "",
-            char: "",
-            choiceBg: "",   // 이 선택지에서만 특별히 쓸 뒷배경이 있다면 입력 (없으면 UI_ASSETS.choiceBgDefault 사용)
-            speaker: "인물 이름",
-            text: "어떤 선택을 하시겠습니까?",
+
+        "scene1_potion_choice": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charNormal,
+            speaker: "주인공",
+            text: "무엇을 마실까?",
             choices: [
-                { text: "첫 번째 선택지 (성공 루트)", next: "route_good" },
-                { text: "두 번째 선택지 (실패 루트)", next: "route_bad" }
+                { text: "1. 감자감자 포션", next: "potion_potato_selected" },
+                { text: "2. 구마구마 포션", next: "potion_wrong_guma" },
+                { text: "3. 초코초코 포션", next: "potion_wrong_choco" }
             ]
         },
-        "route_good": {
-            bg: "",
-            char: "",
-            speaker: "인물 이름",
-            text: "훌륭한 선택입니다! 다음 화면에서 성공 결말과 링크가 나타납니다.",
-            next: "ending_success"
-        },
-        "route_bad": {
-            bg: "",
-            char: "",
-            speaker: "인물 이름",
-            text: "아쉬운 선택이네요. 실패 결말로 이어집니다.",
+
+        "potion_wrong_guma": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charNormal,
+            speaker: "주인공",
+            text: "이건 그녀의 이상형이 아니야 ㅜ.ㅜ",
             next: "ending_fail"
         },
+
+        "potion_wrong_choco": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charNormal,
+            speaker: "주인공",
+            text: "이건 그녀의 이상형이 아니야 ㅜ.ㅜ",
+            next: "ending_fail"
+        },
+
+        "potion_potato_selected": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charSmile,
+            speaker: "주인공",
+            text:
+`맞아. 그녀는 감자상이 좋다고 했어.
+이걸 먹고 나도 감자상이 되는거야!!`,
+            showPotionModal: true
+        },
+
+        "after_drink_potion": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text: "좋아. 그녀가 원하는 감자상이 되었어.",
+            next: "scene2_bouquet_intro"
+        },
+
+        "scene2_bouquet_intro": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text:
+`노래를 좋아하는 그녀를 위해...
+그녀에게 노래를 하며
+CD/LP 꽃다발을 주면서 고백을 해야겠어!!!`,
+            next: "scene2_bouquet_choice"
+        },
+
+        "scene2_bouquet_choice": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text: "어떤 꽃다발을 줘야 할까?",
+            choiceLayout: "grid",
+            choices: [
+                { text: "1. 리도어꽃다발2", img: ASSETS.bouquetRido2, next: "bouquet_wrong_rido2" },
+                { text: "2. 리도어꽃다발1", img: ASSETS.bouquetRido1, next: "bouquet_wrong_rido1" },
+                { text: "3. 라데온꽃다발", img: ASSETS.bouquetRadeon, next: "bouquet_right_radeon" }
+            ]
+        },
+
+        "bouquet_wrong_rido2": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text: "아니야... 그녀의 최애곡은 이게 아니야!!",
+            next: "ending_fail"
+        },
+
+        "bouquet_wrong_rido1": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text: "아니야... 그녀의 최애곡은 이게 아니야!!",
+            next: "ending_fail"
+        },
+
+        "bouquet_right_radeon": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text: "그래. 그녀는 이 꽃다발이 최애곡이라고 했어. 이걸 들고 가자",
+            next: "scene_final"
+        },
+
+        "scene_final": {
+            bg: ASSETS.bgDefault,
+            char: ASSETS.charPotato,
+            speaker: "주인공",
+            text:
+`미...민아야...! 이거 받으면.. 나랑 사귀는 거다?
+...
+그렇게 나는 고백에 성공했다`,
+            next: "ending_success"
+        },
+
         "ending_success": {
             isEnding: true,
             isSuccess: true,
-            endingBg: "",   // 결말 전용 배경 이미지 (예: "images/bg_happy.jpg")
-            title: "HAPPY ENDING",
-            desc: "축하합니다! 공략에 성공하셨습니다.",
-            linkText: "성공 보상 페이지 열기",
-            linkUrl: "https://example.com" // 성공 시 이동할 링크
+            bg: ASSETS.bgSuccess,
+            char: ASSETS.charSuccess,
+            title: "성공을 축하합니다!",
+            desc: ""
         },
+
         "ending_fail": {
             isEnding: true,
             isSuccess: false,
-            endingBg: "",   // 실패 전용 배경 이미지
-            title: "BAD ENDING",
-            desc: "공략에 실패했습니다. 다시 도전해 보세요."
+            bg: "none",
+            char: "",
+            title: "실패",
+            desc: "실연의 슬픔을 겪은 주인공은 명곡을 뽑아냈답니다~"
         }
     };
 
-    // ========================================================
-    // [3. 게임 구동 엔진]
-    // ========================================================
-    let currentSceneId = "start";
-    let isChoiceActive = false;
+    // =========================================================
+    // [4. 게임 제어 로직]
+    // =========================================================
+    let currentNodeId = null;
+    let isChoiceOpen = false;
+    let isPotionModalOpen = false;
 
+    const titleScreen = document.getElementById("title-screen");
+    const titleLogoImg = document.getElementById("title-logo-img");
+    const blackoutScreen = document.getElementById("blackout-screen");
+    const blackoutText = document.getElementById("blackout-text");
     const bgLayer = document.getElementById("bg-layer");
+    const charLayer = document.getElementById("character-layer");
     const charImg = document.getElementById("character-img");
-    const choiceBgLayer = document.getElementById("choice-bg-layer");
-    const choicesContainer = document.getElementById("choices-container");
     const dialogueBox = document.getElementById("dialogue-box");
     const speakerName = document.getElementById("speaker-name");
     const dialogueText = document.getElementById("dialogue-text");
     const nextIndicator = document.getElementById("next-indicator");
-    const titleScreen = document.getElementById("title-screen");
+    const choicesContainer = document.getElementById("choices-container");
+    const itemModal = document.getElementById("item-modal");
+    const itemModalImg = document.getElementById("item-modal-img");
     const endingScreen = document.getElementById("ending-screen");
+    const endingCharImg = document.getElementById("ending-char-img");
+    const endingTitle = document.getElementById("ending-title");
+    const endingDesc = document.getElementById("ending-desc");
+    const rewardLink = document.getElementById("reward-link");
 
-    // 초기 UI 이미지 세팅 함수
-    function applyCustomUI() {
-        if (UI_ASSETS.titleBg) {
-            titleScreen.style.backgroundImage = `url('${UI_ASSETS.titleBg}')`;
-            titleScreen.style.backgroundColor = "transparent";
-        }
-        if (UI_ASSETS.startBtnImg) {
-            const startBtn = document.getElementById("start-btn");
-            startBtn.style.backgroundImage = `url('${UI_ASSETS.startBtnImg}')`;
-            startBtn.style.backgroundColor = "transparent";
-        }
-        if (UI_ASSETS.dialogueBoxImg) {
-            dialogueBox.style.backgroundImage = `url('${UI_ASSETS.dialogueBoxImg}')`;
-            dialogueBox.style.backgroundColor = "transparent";
-            dialogueBox.style.border = "none";
-        }
-        if (UI_ASSETS.nameTagImg) {
-            speakerName.style.backgroundImage = `url('${UI_ASSETS.nameTagImg}')`;
-            speakerName.style.backgroundColor = "transparent";
-        }
-        if (UI_ASSETS.endingBtnImg) {
-            document.querySelectorAll("#ending-screen .ui-btn").forEach(btn => {
-                btn.style.backgroundImage = `url('${UI_ASSETS.endingBtnImg}')`;
-                btn.style.backgroundColor = "transparent";
-            });
+    function initTitle() {
+        if (ASSETS.titleLogo) {
+            titleLogoImg.src = ASSETS.titleLogo;
+            titleLogoImg.onerror = () => { titleLogoImg.style.display = "none"; };
         }
     }
 
-    applyCustomUI();
+    initTitle();
 
-    function startGame() {
+    function startPrologue() {
         titleScreen.style.display = "none";
         endingScreen.style.display = "none";
-        dialogueBox.style.display = "flex";
-        loadScene("start");
+        dialogueBox.style.display = "none";
+        charLayer.style.display = "none";
+        bgLayer.style.backgroundImage = "none";
+        bgLayer.style.backgroundColor = "#000";
+
+        blackoutText.textContent = PROLOGUE_TEXT;
+        blackoutScreen.style.display = "flex";
     }
 
-    function loadScene(sceneId) {
-        currentSceneId = sceneId;
-        const scene = SCENARIO[sceneId];
-        if (!scene) return;
+    function advanceBlackout() {
+        blackoutScreen.style.display = "none";
+        dialogueBox.style.display = "flex";
+        loadNode("scene1_intro");
+    }
 
-        if (scene.isEnding) {
-            showEnding(scene);
+    function loadNode(nodeId) {
+        currentNodeId = nodeId;
+        const node = STORY[nodeId];
+        if (!node) return;
+
+        if (node.isEnding) {
+            showEnding(node);
             return;
         }
 
-        // 메인 배경 설정
-        if (scene.bg) {
-            bgLayer.style.backgroundImage = `url('${scene.bg}')`;
-        }
-
-        // 인물 이미지 설정
-        if (scene.char) {
-            charImg.src = scene.char;
-            charImg.style.display = "block";
+        // 배경 설정
+        if (node.bg && node.bg !== "none") {
+            bgLayer.style.backgroundImage = `url('${node.bg}')`;
         } else {
-            charImg.style.display = "none";
+            bgLayer.style.backgroundImage = "none";
+            bgLayer.style.backgroundColor = "#000";
         }
 
-        // 화자 및 대사 설정
-        speakerName.textContent = scene.speaker || "";
-        speakerName.style.display = scene.speaker ? "flex" : "none";
-        dialogueText.textContent = scene.text;
+        // 인물 설정
+        if (node.char) {
+            charImg.src = node.char;
+            charLayer.style.display = "flex";
+            charImg.onerror = () => { charLayer.style.display = "none"; };
+        } else {
+            charLayer.style.display = "none";
+        }
 
-        // 선택지 처리
-        if (scene.choices && scene.choices.length > 0) {
-            isChoiceActive = true;
+        // 화자 및 대사 출력
+        speakerName.textContent = node.speaker || "";
+        speakerName.style.display = node.speaker ? "block" : "none";
+        dialogueText.textContent = node.text || "";
+
+        // 선택지 여부에 따른 상태 전환
+        choicesContainer.innerHTML = "";
+        choicesContainer.classList.remove("choice-grid");
+        itemModal.style.display = "none";
+        isPotionModalOpen = false;
+
+        if (node.choices && node.choices.length > 0) {
+            isChoiceOpen = true;
             nextIndicator.style.display = "none";
-            
-            // 선택지 뒷배경 적용 (장면 개별 설정 우선 -> 공통 설정 차선)
-            const activeChoiceBg = scene.choiceBg || UI_ASSETS.choiceBgDefault;
-            if (activeChoiceBg) {
-                choiceBgLayer.style.backgroundImage = `url('${activeChoiceBg}')`;
-                choiceBgLayer.style.backgroundColor = "transparent";
-            } else {
-                choiceBgLayer.style.backgroundImage = "none";
-                choiceBgLayer.style.backgroundColor = "rgba(0, 0, 0, 0.45)";
-            }
-            choiceBgLayer.style.display = "block";
-
-            renderChoices(scene.choices);
+            renderChoices(node);
         } else {
-            isChoiceActive = false;
-            nextIndicator.style.display = "block";
-            choiceBgLayer.style.display = "none";
+            isChoiceOpen = false;
+            nextIndicator.style.display = node.showPotionModal ? "none" : "block";
             choicesContainer.style.display = "none";
+        }
+
+        // 감자감자 포션 확인 & '마신다' 버튼 모달 표시
+        if (node.showPotionModal) {
+            isPotionModalOpen = true;
+            itemModalImg.src = ASSETS.potionImg;
+            itemModal.style.display = "flex";
         }
     }
 
-    function renderChoices(choices) {
-        choicesContainer.innerHTML = "";
-        choices.forEach(choice => {
-            const btn = document.createElement("button");
-            btn.className = "choice-btn";
-            btn.textContent = choice.text;
+    function renderChoices(node) {
+        if (node.choiceLayout === "grid") {
+            choicesContainer.classList.add("choice-grid");
+        }
 
-            // 선택지 버튼 UI 이미지 적용
-            if (UI_ASSETS.choiceBtnImg) {
-                btn.style.backgroundImage = `url('${UI_ASSETS.choiceBtnImg}')`;
-                btn.style.backgroundColor = "transparent";
-                btn.style.border = "none";
+        node.choices.forEach(choice => {
+            if (node.choiceLayout === "grid") {
+                const card = document.createElement("button");
+                card.className = "choice-card";
+
+                const thumb = document.createElement("div");
+                thumb.className = "choice-card-thumb";
+                thumb.textContent = "이미지 준비중";
+
+                if (choice.img) {
+                    const img = document.createElement("img");
+                    img.src = choice.img;
+                    img.alt = choice.text;
+                    img.onload = () => {
+                        thumb.textContent = "";
+                        thumb.appendChild(img);
+                    };
+                }
+
+                const label = document.createElement("span");
+                label.textContent = choice.text;
+
+                card.appendChild(thumb);
+                card.appendChild(label);
+                card.onclick = () => {
+                    isChoiceOpen = false;
+                    choicesContainer.style.display = "none";
+                    loadNode(choice.next);
+                };
+                choicesContainer.appendChild(card);
+            } else {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.textContent = choice.text;
+
+                if (ASSETS.choiceBtn) {
+                    btn.style.backgroundImage = `url('${ASSETS.choiceBtn}')`;
+                    btn.style.backgroundColor = "transparent";
+                    btn.style.border = "none";
+                }
+
+                btn.onclick = () => {
+                    isChoiceOpen = false;
+                    choicesContainer.style.display = "none";
+                    loadNode(choice.next);
+                };
+                choicesContainer.appendChild(btn);
             }
-
-            btn.onclick = () => {
-                choiceBgLayer.style.display = "none";
-                choicesContainer.style.display = "none";
-                isChoiceActive = false;
-                loadScene(choice.next);
-            };
-            choicesContainer.appendChild(btn);
         });
+
         choicesContainer.style.display = "flex";
     }
 
-    function nextStep() {
-        if (isChoiceActive) return;
-        const scene = SCENARIO[currentSceneId];
-        if (scene && scene.next) {
-            loadScene(scene.next);
+    function drinkPotion() {
+        isPotionModalOpen = false;
+        itemModal.style.display = "none";
+        loadNode("after_drink_potion");
+    }
+
+    function advanceNode() {
+        if (isChoiceOpen || isPotionModalOpen) return;
+        const node = STORY[currentNodeId];
+        if (node && node.next) {
+            loadNode(node.next);
         }
     }
 
-    function showEnding(scene) {
+    function showEnding(node) {
         dialogueBox.style.display = "none";
-        choiceBgLayer.style.display = "none";
         choicesContainer.style.display = "none";
+        itemModal.style.display = "none";
+        charLayer.style.display = "none";
         endingScreen.style.display = "flex";
 
-        if (scene.endingBg) {
-            endingScreen.style.backgroundImage = `url('${scene.endingBg}')`;
+        if (node.bg && node.bg !== "none") {
+            endingScreen.style.backgroundImage = `url('${node.bg}')`;
             endingScreen.style.backgroundColor = "transparent";
         } else {
             endingScreen.style.backgroundImage = "none";
-            endingScreen.style.backgroundColor = "rgba(10, 10, 18, 0.9)";
+            endingScreen.style.backgroundColor = "#000";
         }
 
-        document.getElementById("ending-title").textContent = scene.title;
-        document.getElementById("ending-desc").textContent = scene.desc;
+        if (node.char) {
+            endingCharImg.src = node.char;
+            endingCharImg.style.display = "block";
+            endingCharImg.onerror = () => { endingCharImg.style.display = "none"; };
+        } else {
+            endingCharImg.style.display = "none";
+        }
 
-        const rewardLink = document.getElementById("reward-link");
-        if (scene.isSuccess && scene.linkUrl) {
-            rewardLink.href = scene.linkUrl;
-            rewardLink.textContent = scene.linkText || "보상 확인하기";
+        endingTitle.textContent = node.title;
+        endingDesc.textContent = node.desc;
+
+        if (node.isSuccess) {
+            rewardLink.href = ASSETS.successRewardUrl;
+            rewardLink.textContent = "성공보상 >>> 링크입력예정";
             rewardLink.style.display = "inline-flex";
         } else {
             rewardLink.style.display = "none";
         }
     }
 
-    function resetGame() {
+    function returnToTitle() {
         endingScreen.style.display = "none";
         dialogueBox.style.display = "none";
-        choiceBgLayer.style.display = "none";
-        charImg.style.display = "none";
-        bgLayer.style.backgroundImage = "none";
+        choicesContainer.style.display = "none";
+        itemModal.style.display = "none";
+        blackoutScreen.style.display = "none";
+        charLayer.style.display = "none";
         titleScreen.style.display = "flex";
     }
 </script>
 
 </body>
 </html>
-
-
-
