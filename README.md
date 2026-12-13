@@ -16,7 +16,8 @@
 
         html, body {
             width: 100%;
-            height: 100dvh;
+            height: 100%;
+            min-height: 100dvh;
             background-color: #000;
             display: flex;
             justify-content: center;
@@ -25,10 +26,10 @@
             color: #fff;
         }
 
-        /* 스마트폰 가로화면 최적화 16:9 게임 프레임 */
+        /* 모바일 가로화면에서 잘림 없이 꽉 차게 들어오는 16:9 프레임 */
         #game-container {
-            width: min(100vw, calc(100dvh * 16 / 9));
-            height: min(100dvh, calc(100vw * 9 / 16));
+            width: min(96vw, calc(92dvh * 16 / 9));
+            height: min(92dvh, calc(96vw * 9 / 16));
             aspect-ratio: 16 / 9;
             background-color: #000;
             position: relative;
@@ -86,15 +87,15 @@
         }
 
         #blackout-text {
-            font-size: clamp(0.95rem, 2.5vw, 1.4rem);
-            line-height: 1.85;
+            font-size: clamp(0.9rem, 2.3vw, 1.35rem);
+            line-height: 1.8;
             color: #f4f4f8;
             white-space: pre-line;
         }
 
         #blackout-hint {
-            margin-top: 3.5%;
-            font-size: clamp(0.75rem, 1.7vw, 0.95rem);
+            margin-top: 3%;
+            font-size: clamp(0.72rem, 1.5vw, 0.9rem);
             color: #9aa0b4;
             animation: blink 1.2s infinite;
         }
@@ -109,12 +110,12 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 3.5%;
+            gap: 3%;
             padding: 3% 5%;
         }
 
         #item-modal-img {
-            max-height: 56%;
+            max-height: 54%;
             max-width: 55%;
             width: auto;
             height: auto;
@@ -133,16 +134,16 @@
             justify-content: center;
             align-items: center;
             gap: 2.5%;
-            padding: 3% 5%;
+            padding: 3% 4%;
         }
 
         .choice-btn {
             width: 62%;
             max-width: 520px;
             height: 13.5%;
-            min-height: 36px;
+            min-height: 34px;
             padding: 0 5%;
-            font-size: clamp(0.82rem, 2vw, 1.12rem);
+            font-size: clamp(0.8rem, 1.9vw, 1.1rem);
             font-weight: bold;
             color: #fff;
             background-color: rgba(35, 25, 45, 0.92);
@@ -164,18 +165,21 @@
             transform: scale(0.98);
         }
 
-        /* 이미지 카드형 선택지(꽃다발 3종 가로 배치) */
+        /* 이미지 카드형 선택지(꽃다발 3종 무조건 1줄 가로 정렬) */
         .choice-grid {
             flex-direction: row;
-            gap: 2.5%;
+            flex-wrap: nowrap;
+            justify-content: center;
+            align-items: center;
+            gap: 2.2%;
         }
 
         .choice-card {
-            flex: 1;
+            width: 29%;
             max-width: 245px;
             height: 66%;
-            padding: 2%;
-            font-size: clamp(0.75rem, 1.75vw, 1rem);
+            padding: 1.6%;
+            font-size: clamp(0.72rem, 1.65vw, 0.96rem);
             font-weight: bold;
             color: #fff;
             background: rgba(24, 22, 34, 0.92);
@@ -186,7 +190,7 @@
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            gap: 6%;
+            gap: 4%;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
@@ -205,7 +209,7 @@
             align-items: center;
             overflow: hidden;
             color: #ccc;
-            font-size: clamp(0.7rem, 1.5vw, 0.88rem);
+            font-size: clamp(0.68rem, 1.4vw, 0.85rem);
         }
 
         .choice-card-thumb img {
@@ -226,7 +230,7 @@
             background: rgba(15, 15, 25, 0.9);
             border: 2px solid rgba(255, 165, 200, 0.72);
             border-radius: 14px;
-            padding: 4.2% 3.5% 2.2% 3.5%;
+            padding: 4% 3.5% 2% 3.5%;
             z-index: 5;
             cursor: pointer;
             display: none;
@@ -243,12 +247,12 @@
             padding: 0.6% 2.4%;
             border-radius: 20px;
             font-weight: bold;
-            font-size: clamp(0.78rem, 1.8vw, 0.98rem);
+            font-size: clamp(0.76rem, 1.75vw, 0.95rem);
         }
 
         #dialogue-text {
-            font-size: clamp(0.82rem, 1.95vw, 1.12rem);
-            line-height: 1.48;
+            font-size: clamp(0.8rem, 1.85vw, 1.08rem);
+            line-height: 1.45;
             color: #f7f7fb;
             white-space: pre-line;
             overflow-y: auto;
@@ -256,7 +260,7 @@
 
         #next-indicator {
             align-self: flex-end;
-            font-size: clamp(0.7rem, 1.5vw, 0.88rem);
+            font-size: clamp(0.68rem, 1.45vw, 0.85rem);
             color: #ff9ec2;
             animation: blink 1s infinite;
         }
@@ -266,7 +270,7 @@
             50% { opacity: 0.3; }
         }
 
-        /* 메인 타이틀 화면 (흰색 배경 + 큰 타이틀 로고) */
+        /* 메인 타이틀 화면 (흰색 배경 + 타이틀 로고 + 가로 보기 안내 + 시작 버튼) */
         #title-screen {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -277,27 +281,36 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 4% 6%;
-            gap: 4.5%;
+            padding: 3% 5%;
+            gap: 2.5%;
         }
 
         #title-logo-img {
-            width: 88%;
-            max-width: 820px;
-            max-height: 66%;
+            width: 82%;
+            max-width: 780px;
+            max-height: 55%;
             height: auto;
             object-fit: contain;
         }
 
+        #landscape-notice {
+            font-size: clamp(0.78rem, 1.8vw, 1.02rem);
+            font-weight: bold;
+            color: #e04882;
+            background: rgba(255, 92, 152, 0.1);
+            padding: 1% 3.5%;
+            border-radius: 999px;
+        }
+
         .action-btn {
-            padding: 2.2% 6.5%;
-            font-size: clamp(0.88rem, 2.1vw, 1.15rem);
+            padding: 1.8% 5.5%;
+            font-size: clamp(0.82rem, 1.9vw, 1.1rem);
             font-weight: bold;
             color: #fff;
             background: linear-gradient(135deg, #ff5c98 0%, #ff8cb8 100%);
             border: none;
             border-radius: 999px;
-            box-shadow: 0 4px 14px rgba(255, 92, 152, 0.35);
+            box-shadow: 0 4px 12px rgba(255, 92, 152, 0.32);
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
@@ -332,7 +345,7 @@
         }
 
         #ending-char-img {
-            max-height: 52%;
+            max-height: 50%;
             max-width: 65%;
             width: auto;
             height: auto;
@@ -342,16 +355,16 @@
         }
 
         #ending-title {
-            font-size: clamp(1.2rem, 3.2vw, 2.2rem);
+            font-size: clamp(1.15rem, 3vw, 2.1rem);
             margin-bottom: 1%;
             text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.85);
         }
 
         #ending-desc {
-            font-size: clamp(0.85rem, 2vw, 1.12rem);
-            line-height: 1.5;
+            font-size: clamp(0.82rem, 1.9vw, 1.08rem);
+            line-height: 1.48;
             max-width: 80%;
-            margin-bottom: 2.5%;
+            margin-bottom: 2%;
             white-space: pre-line;
             text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.85);
         }
@@ -398,6 +411,7 @@
     <!-- 메인 타이틀 화면 -->
     <div id="title-screen">
         <img id="title-logo-img" src="" alt="두근두근 민아 생일 축하 대작전!">
+        <p id="landscape-notice">가로 화면으로 돌려 봐주세요!</p>
         <button class="action-btn" onclick="startPrologue()">게임 시작</button>
     </div>
 
@@ -450,7 +464,6 @@
 
     // =========================================================
     // [3. 스토리 노드 데이터]
-    // lines 배열을 쓰면 탭/클릭할 때마다 한 줄씩 순서대로 표시됩니다.
     // =========================================================
     const STORY = {
         "scene1_intro": {
