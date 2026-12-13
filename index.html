@@ -57,6 +57,22 @@
             z-index: -1;
         }
 
+        /* 장면 전환용 페이드인/아웃 오버레이 */
+        #scene-fade-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: #000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9;
+            transition: opacity 0.65s ease;
+        }
+
+        #scene-fade-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
         @keyframes screenShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             15% { transform: translate(-6px, -4px) rotate(-0.6deg); }
@@ -177,6 +193,36 @@
             100% {
                 opacity: 0;
                 transform: translateY(-105vh) translateX(var(--sway, 16px)) scale(1.15);
+            }
+        }
+
+        /* 고백 성공 시 박수 이모지 파티클 */
+        .clap-item {
+            position: absolute;
+            font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+            filter: drop-shadow(0 0 10px rgba(255, 220, 120, 0.85));
+            animation: clapFloatPop 1.6s ease-out forwards;
+        }
+
+        @keyframes clapFloatPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 10px) scale(0.3) rotate(-14deg);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(-50%, -12px) scale(1.25) rotate(10deg);
+            }
+            50% {
+                transform: translate(-50%, -28px) scale(1.08) rotate(-8deg);
+            }
+            75% {
+                opacity: 0.95;
+                transform: translate(-50%, -44px) scale(1.18) rotate(8deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -68px) scale(0.85) rotate(0deg);
             }
         }
 
@@ -697,6 +743,9 @@
         <div id="confession-aura"></div>
     </div>
 
+    <!-- 장면 전환 페이드 오버레이 -->
+    <div id="scene-fade-overlay"></div>
+
     <div id="blackout-screen" onclick="advanceBlackout()">
         <div id="blackout-text"></div>
         <div id="blackout-hint">클릭하여 계속 ▶</div>
@@ -757,7 +806,7 @@
         <h2 id="ending-title"></h2>
         <p id="ending-desc"></p>
         <div class="ending-buttons">
-            <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 &gt;&gt;&gt; 링크입력예정</a>
+            <a id="reward-link" href="#" target="_blank" rel="noopener noreferrer" class="action-btn" style="display: none;">성공보상 >>> 링크입력예정</a>
             <button type="button" id="exit-fullscreen-btn" class="action-btn fs-btn" onclick="exitGameFullscreen()">전체화면 해제</button>
             <button type="button" class="action-btn secondary" onclick="returnToTitle()">처음으로</button>
         </div>
@@ -950,6 +999,7 @@
     let isPotionModalOpen = false;
     let isBgmActive = false;
     let isTransitioningScreen = false;
+    let isSceneFadeBusy = false;
     let creditTimerId = null;
     let audioCtx = null;
     let heartIntervalId = null;
@@ -961,6 +1011,7 @@
     const ytBgmIframe = document.getElementById("yt-bgm-iframe");
     const bgmToggleBtn = document.getElementById("bgm-toggle-btn");
     const fxLayer = document.getElementById("fx-layer");
+    const sceneFadeOverlay = document.getElementById("scene-fade-overlay");
     const confessionAura = document.getElementById("confession-aura");
     const fireworksLayer = document.getElementById("fireworks-layer");
     const orientationScreen = document.getElementById("orientation-screen");
@@ -1099,6 +1150,62 @@
             osc.start(t);
             osc.stop(t + 0.17);
         });
+    }
+
+    // 여러 사람의 환호 박수 소리 합성 (Web Audio API 필터링된 화이트 노이즈 버스트)
+    function playApplauseSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const sampleRate = ctx.sampleRate;
+        const clapDuration = 0.075;
+        const bufferSize = Math.floor(sampleRate * clapDuration);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.018));
+        }
+
+        const now = ctx.currentTime;
+        const clapCount = 34;
+        for (let i = 0; i < clapCount; i++) {
+            const t = now + (i / clapCount) * 1.45 + (Math.random() * 0.05);
+            const src = ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(950 + Math.random() * 1400, t);
+            filter.Q.setValueAtTime(1.1 + Math.random() * 0.8, t);
+
+            const gain = ctx.createGain();
+            const env = Math.sin(Math.min(1, (i + 1) / 6) * (Math.PI / 2)) * (1 - (i / (clapCount + 6)));
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.24 * Math.max(0.25, env), t + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + clapDuration);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            src.start(t);
+            src.stop(t + clapDuration + 0.01);
+        }
+    }
+
+    // 박수 이모지 파티클 생성
+    function spawnApplauseEmojis() {
+        for (let i = 0; i < 18; i++) {
+            setTimeout(() => {
+                const el = document.createElement("span");
+                el.className = "clap-item";
+                el.textContent = "👏";
+                el.style.left = `${14 + Math.random() * 72}%`;
+                el.style.top = `${22 + Math.random() * 44}%`;
+                fxLayer.appendChild(el);
+                setTimeout(() => el.remove(), 1650);
+            }, i * 85);
+        }
     }
 
     function spawnPotatoSparkles() {
@@ -1249,7 +1356,6 @@
         }
     }
 
-    // 첫 화면 -> 페이드아웃 후 영화 크레딧 페이드인
     function enterOpeningCredit() {
         if (isTransitioningScreen) return;
         isTransitioningScreen = true;
@@ -1277,7 +1383,6 @@
         }, 620);
     }
 
-    // 영화 크레딧 -> 페이드아웃 후 메인 타이틀 화면 페이드인
     function finishOpeningCredit() {
         if (isTransitioningScreen || creditScreen.style.display === "none") return;
         isTransitioningScreen = true;
@@ -1326,6 +1431,8 @@
         clearCreditTimer();
         stopConfessionFx();
         stopSuccessFireworks();
+        isSceneFadeBusy = false;
+        sceneFadeOverlay.classList.remove("active");
         orientationScreen.style.display = "none";
         creditScreen.style.display = "none";
         titleScreen.style.display = "none";
@@ -1542,13 +1649,39 @@
     function advanceNode() {
         getAudioContext();
         playBgmIfReady();
-        if (isChoiceOpen || isPotionModalOpen) return;
+        if (isChoiceOpen || isPotionModalOpen || isSceneFadeBusy) return;
         const node = STORY[currentNodeId];
         if (!node) return;
 
         if (currentLineIndex < currentLines.length - 1) {
-            currentLineIndex++;
-            dialogueText.textContent = currentLines[currentLineIndex];
+            const nextIndex = currentLineIndex + 1;
+            const nextText = currentLines[nextIndex];
+
+            // "그렇게 나는 고백에 성공했다" 직전 페이드아웃 -> 페이드인 & 박수 효과
+            if (currentNodeId === "bouquet_right_radeon" && nextText === "그렇게 나는 고백에 성공했다") {
+                isSceneFadeBusy = true;
+                sceneFadeOverlay.classList.add("active");
+
+                setTimeout(() => {
+                    currentLineIndex = nextIndex;
+                    dialogueText.textContent = nextText;
+                    syncDialogueUiAfterLineStep(node);
+
+                    requestAnimationFrame(() => {
+                        sceneFadeOverlay.classList.remove("active");
+                        playApplauseSound();
+                        spawnApplauseEmojis();
+
+                        setTimeout(() => {
+                            isSceneFadeBusy = false;
+                        }, 650);
+                    });
+                }, 680);
+                return;
+            }
+
+            currentLineIndex = nextIndex;
+            dialogueText.textContent = nextText;
             syncDialogueUiAfterLineStep(node);
             return;
         }
@@ -1611,6 +1744,8 @@
         clearCreditTimer();
         stopConfessionFx();
         stopSuccessFireworks();
+        isSceneFadeBusy = false;
+        sceneFadeOverlay.classList.remove("active");
         endingScreen.style.display = "none";
         dialogueBox.style.display = "none";
         choicesContainer.style.display = "none";
